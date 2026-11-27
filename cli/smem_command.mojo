@@ -4,6 +4,7 @@ the FM-index (reads) or the MEM engine (one long query)."""
 from std.ffi import external_call
 from std.math import ceildiv
 from std.memory import unsafe_memcpy
+from std.os import stat
 from std.os.path import exists
 from std.sys import argv, stderr
 from std.sys.info import CompilationTarget
@@ -88,11 +89,19 @@ def _build_fm(reference: FastaRecords, threads: Int, sample_bits: Int = 0) raise
 
 def _fm_index_path(reference: String) -> String:
     """The FM-index to use for `reference`: the path itself when it is one,
-    else `<reference>.sfm` if that exists, else none."""
+    else `<reference>.sfm` if it exists and is not older than the reference
+    (an index of an earlier reference would answer wrongly), else none."""
     if reference.endswith(".sfm"):
         return reference
     var path = reference + ".sfm"
-    return path if exists(path) else String()
+    if not exists(path):
+        return String()
+    try:
+        if stat(path).st_mtimespec.as_nanoseconds() < stat(reference).st_mtimespec.as_nanoseconds():
+            return String()
+    except:
+        return String()
+    return path
 
 
 def run_smem(args: List[String]) raises:

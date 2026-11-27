@@ -463,15 +463,20 @@ def sporos_fm_index_smems(
 
 @export("sporos_smems_count")
 def sporos_smems_count(smems: ImmPointer[CSmems, ImmutAnyOrigin], query: Int) abi("C") -> Int:
-    """How many SMEMs query `query` has."""
+    """How many SMEMs query `query` has; 0 for no such query."""
+    if query < 0 or query + 1 >= len(smems[].offsets):
+        return 0
     return smems[].offsets[query + 1] - smems[].offsets[query]
 
 
 @export("sporos_smems_data")
 def sporos_smems_data(
     smems: ImmPointer[CSmems, ImmutAnyOrigin], query: Int
-) abi("C") -> ImmPointer[CSmem, ImmutAnyOrigin]:
-    """Query `query`'s SMEMs, `sporos_smems_count` of them, alive until `sporos_smems_free`."""
+) abi("C") -> OptionalPointer[CSmem, ImmutAnyOrigin]:
+    """Query `query`'s SMEMs, `sporos_smems_count` of them, alive until `sporos_smems_free`; null for no such
+    query."""
+    if query < 0 or query + 1 >= len(smems[].offsets):
+        return None
     return smems[].smems.unsafe_ptr().unsafe_offset(smems[].offsets[query])
 
 
@@ -563,16 +568,20 @@ def sporos_seed_index_lookup(
 
 @export("sporos_seed_hits_count")
 def sporos_seed_hits_count(hits: ImmPointer[CSeedHits, ImmutAnyOrigin], r: Int) abi("C") -> Int:
-    """How many hits read `r` has."""
+    """How many hits read `r` has; 0 for no such read."""
+    if r < 0 or r + 1 >= len(hits[].offsets):
+        return 0
     return hits[].offsets[r + 1] - hits[].offsets[r]
 
 
 @export("sporos_seed_hits_data")
 def sporos_seed_hits_data(
     hits: ImmPointer[CSeedHits, ImmutAnyOrigin], r: Int
-) abi("C") -> ImmPointer[CSeedHit, ImmutAnyOrigin]:
+) abi("C") -> OptionalPointer[CSeedHit, ImmutAnyOrigin]:
     """Read `r`'s hits in query order, `sporos_seed_hits_count` of them, alive until
-    `sporos_seed_hits_free`."""
+    `sporos_seed_hits_free`; null for no such read."""
+    if r < 0 or r + 1 >= len(hits[].offsets):
+        return None
     return hits[].hits.unsafe_ptr().unsafe_offset(hits[].offsets[r])
 
 

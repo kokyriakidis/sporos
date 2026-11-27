@@ -13,7 +13,7 @@
  * physical core; sporos runs its own threads and keeps no state between calls, so any function may be
  * called from many threads at once, an index queried by many at once. `max_occurrences` and
  * `min_occurrences` count a matched string's occurrences in the reference throughout, as in the Mojo
- * library.
+ * library. Handles (indexes, matches, SMEMs, hits) passed to any function but a free must not be null.
  */
 #ifndef SPOROS_H
 #define SPOROS_H
@@ -169,7 +169,8 @@ sporos_smems *sporos_fm_index_smems(const sporos_fm_index *index, const uint8_t 
                                     const int64_t *lens, int64_t n_queries, int32_t min_len, int32_t max_hits,
                                     int32_t min_occurrences, int32_t max_occurrences, int32_t threads);
 
-/* How many SMEMs query `query` has, and the SMEMs, valid until sporos_smems_free. */
+/* How many SMEMs query `query` has, and the SMEMs, valid until sporos_smems_free; 0 and null for no such
+ * query. */
 int64_t sporos_smems_count(const sporos_smems *smems, int64_t query);
 const sporos_smem *sporos_smems_data(const sporos_smems *smems, int64_t query);
 
@@ -223,7 +224,8 @@ sporos_seed_hits *sporos_seed_index_lookup(const sporos_seed_index *index, const
                                            const int64_t *lens, int64_t n_reads, int32_t all_kmers,
                                            int64_t max_occurrences, int32_t threads);
 
-/* How many hits read `read` has, and the hits in read order, valid until sporos_seed_hits_free. */
+/* How many hits read `read` has, and the hits in read order, valid until sporos_seed_hits_free; 0 and null
+ * for no such read. */
 int64_t sporos_seed_hits_count(const sporos_seed_hits *hits, int64_t read);
 const sporos_seed_hit *sporos_seed_hits_data(const sporos_seed_hits *hits, int64_t read);
 

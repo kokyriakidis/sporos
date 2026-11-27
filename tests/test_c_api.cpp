@@ -98,6 +98,9 @@ static std::vector<std::vector<Smem>> smems(const sporos_fm_index *index, const 
             out[q].emplace_back(data[i].start, data[i].end, data[i].count, listed);
         }
     }
+    // Out of range: no SMEMs, no pointer.
+    CHECK(sporos_smems_count(found, -1) == 0 && sporos_smems_count(found, reads.size()) == 0);
+    CHECK(sporos_smems_data(found, reads.size()) == nullptr && sporos_smems_data(found, -1) == nullptr);
     sporos_smems_free(found);
     return out;
 }
@@ -118,6 +121,8 @@ static std::vector<std::vector<SeedHit>> lookup(const sporos_seed_index *index, 
             out[r].emplace_back(data[i].query_pos, data[i].ref_seq, data[i].ref_pos, data[i].occurrences,
                                 data[i].reverse != 0);
     }
+    CHECK(sporos_seed_hits_count(found, -1) == 0 && sporos_seed_hits_count(found, reads.size()) == 0);
+    CHECK(sporos_seed_hits_data(found, reads.size()) == nullptr && sporos_seed_hits_data(found, -1) == nullptr);
     sporos_seed_hits_free(found);
     return out;
 }

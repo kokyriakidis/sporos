@@ -96,6 +96,13 @@ for len in 15 30; do
     "$sporos" index -t 2 ref.fa saved.sfm
     check "smem -l $len, reads: saved index = built" "$fm" "$(digest "$sporos" smem -l $len -t 2 saved.sfm reads.fq)"
 done
+# A <reference>.sfm older than the reference is not used: the reference changed since.
+cp query.fa changed.fa
+"$sporos" index -t 2 changed.fa changed.fa.sfm
+touch -d '2000-01-01' changed.fa.sfm
+cp ref.fa changed.fa
+check "smem: a stale <reference>.sfm is ignored" "$(digest "$sporos" smem --engine mem -l 20 changed.fa reads.fq)" \
+    "$(digest "$sporos" smem -l 20 changed.fa reads.fq)"
 # Occurrence limits: thread counts agree, and a cap of 1 is the MUM filter.
 check "mem --max-occ 3: 4 threads = 1" "$(digest "$sporos" mem -maxmatch -b --max-occ 3 -l 20 -t 1 ref.fa reads.fq)" \
     "$(digest "$sporos" mem -maxmatch -b --max-occ 3 -l 20 -t 4 ref.fa reads.fq)"

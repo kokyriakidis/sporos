@@ -235,7 +235,10 @@ struct PyFMIndex(Movable, Writable):
     @staticmethod
     def name(self_ptr: MutPointer[Self, MutAnyOrigin], i: PythonObject) raises -> PythonObject:
         """Sequence `i`'s name."""
-        return PythonObject(self_ptr[].index.names[Int(py=i)])
+        var at = Int(py=i)
+        if at < 0 or at >= len(self_ptr[].index.names):
+            raise Error(t"no sequence {at}")
+        return PythonObject(self_ptr[].index.names[at])
 
     @staticmethod
     def save(self_ptr: MutPointer[Self, MutAnyOrigin], path: PythonObject) raises -> PythonObject:

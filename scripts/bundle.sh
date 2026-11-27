@@ -44,9 +44,21 @@ else
     mojo build -D ASSERT=none --target-cpu "$cpu" -I "$root" "$program" -o "$out/$file"
 fi
 
+# Opened at run time with dlopen, so no linker lists them: libsais builds FM-indexes, libdeflate inflates gzip.
 if [ "$(uname -s)" = Linux ]; then
-    # `ldd` lists every library the binary loads, its libraries' libraries too.
-    for path in $(ldd "$out/$file" | awk -v lib="$env_lib/" 'index($3, lib) == 1 { print $3 }'); do
+    loaded="libsais.so.2 libdeflate.so.0"
+else
+    loaded="libsais.2.dylib libdeflate.0.dylib"
+fi
+
+if [ "$(uname -s)" = Linux ]; then
+    # `ldd` lists every library the binary loads, its libraries' libraries too; the dlopen'd ones and theirs.
+    linked=$(ldd "$out/$file" | awk -v lib="$env_lib/" 'index($3, lib) == 1 { print $3 }')
+    for dl in $loaded; do
+        [ -e "$env_lib/$dl" ] || continue
+        linked="$linked $env_lib/$dl $(ldd "$env_lib/$dl" | awk -v lib="$env_lib/" 'index($3, lib) == 1 { print $3 }')"
+    done
+    for path in $(echo $linked | tr ' ' '\n' | sort -u); do
         copy=$out/$(basename "$path")
         cp -L "$path" "$copy"
         chmod u+w "$copy"
@@ -60,6 +72,11 @@ else
     # Mojo's dylibs name each other through `@rpath`, which a dylib resolves through the search paths of the
     # images that load it, so only the binary's own needs rewriting; the closure is followed by hand.
     pending=$out/$file
+    for dl in $loaded; do
+        [ -e "$env_lib/$dl" ] || continue
+        cp "$env_lib/$dl" "$out/$dl"
+        pending=$pending$'\n'$out/$dl
+    done
     while [ -n "$pending" ]; do
         current=${pending%%$'\n'*}
         [ "$current" = "$pending" ] && pending= || pending=${pending#*$'\n'}
