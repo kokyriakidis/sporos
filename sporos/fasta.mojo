@@ -18,6 +18,7 @@ from std.sys.info import CompilationTarget
 comptime _HEADER = UInt8(ord(">"))
 comptime _AT = UInt8(ord("@"))
 comptime _NEWLINE = UInt8(ord("\n"))
+comptime _PLUS = UInt8(ord("+"))
 comptime _RETURN = UInt8(ord("\r"))
 comptime _SPACE = UInt8(ord(" "))
 comptime _TAB = UInt8(ord("\t"))
@@ -98,7 +99,17 @@ def parse_fastq(bytes: Span[UInt8, _]) raises -> FastaRecords:
         records.lengths.append(trimmed - seq_start)
         records.data.extend(bytes[seq_start:trimmed])
         var plus_end = _line_end(src, seq_end + 1, n)
-        i = _line_end(src, plus_end + 1, n) + 1
+        var qual_end = _line_end(src, plus_end + 1, n)
+        if seq_start < n:
+            # A record cut short, a missing '+' line or a quality line of another length is not FASTQ.
+            var qual_trimmed = qual_end
+            if qual_trimmed > plus_end + 1 and src[unsafe_offset=qual_trimmed - 1] == _RETURN:
+                qual_trimmed -= 1
+            if seq_end + 1 >= n or src[unsafe_offset=seq_end + 1] != _PLUS:
+                raise Error(t"FASTQ record {records.names[len(records.names) - 1]}: no '+' line")
+            if plus_end >= n or qual_trimmed - (plus_end + 1) != trimmed - seq_start:
+                raise Error(t"FASTQ record {records.names[len(records.names) - 1]}: quality length differs")
+        i = qual_end + 1
     return records^
 
 
@@ -598,6 +609,7 @@ def _inflate_bgzf_into(data: Span[UInt8, _], lib: OwnedDLHandle, threads: Int, m
     if count > 0:
         parallel_for(task, ceildiv(count, per_task), threads)
     if failed[0] != 0 or (count == 0 and at >= n):
+        out.resize(unsafe_uninit_length=base)
         raise Error("BGZF inflation failed")
     if at < n:
         out.extend(Span(_inflate_gzip(data[at:], lib)))
@@ -652,9 +664,12 @@ def _gunzip(path: String) raises -> List[UInt8]:
         var old = len(out)
         out.resize(unsafe_uninit_length=old + CHUNK)
         var got = Int(zlib.get_function[Int32]("gzread")(gz, out.unsafe_ptr().unsafe_offset(old), UInt32(CHUNK)))
-        if got < 0:
+        # Z_BUF_ERROR on the read that reaches the end: the file ended inside a gzip member.
+        var errnum = Int32(0)
+        _ = zlib.get_function[Int]("gzerror")(gz, Pointer(to=errnum))
+        if got < 0 or errnum != 0:
             _ = zlib.get_function[Int32]("gzclose")(gz)
-            raise Error(t"error inflating {path}")
+            raise Error(t"{path}: truncated or corrupt gzip data")
         out.resize(unsafe_uninit_length=old + got)
         if got < CHUNK:
             break

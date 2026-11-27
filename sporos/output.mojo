@@ -111,12 +111,11 @@ struct InlineDigits(TrivialRegisterPassable):
     def __init__(out self, value: Int):
         self.bytes = SIMD[DType.uint8, 32](0)
         self.count = 0
-        var v = value
-        var negative = v < 0
-        if negative:
-            v = -v
+        var negative = value < 0
+        # The magnitude as unsigned: -Int.MIN overflows Int.
+        var v = UInt64(0) - UInt64(value) if negative else UInt64(value)
         while True:
-            self.bytes[self.count] = UInt8(ord("0") + v % 10)
+            self.bytes[self.count] = UInt8(ord("0")) + UInt8(v % 10)
             self.count += 1
             v //= 10
             if v == 0:

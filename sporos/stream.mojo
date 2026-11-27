@@ -232,11 +232,12 @@ struct ByteStream(Movable):
             return self._next_rapidgzip(out)
         if self.kind == _WHOLE:
             self.kind = _DONE
-            if len(out) == 0:
+            var before = len(out)
+            if before == 0:
                 out = read_file(self.path, self.threads)
             else:
                 out.extend(Span(read_file(self.path, self.threads)))
-            return True
+            return len(out) > before
         return False
 
     @staticmethod
@@ -273,8 +274,11 @@ struct ByteStream(Movable):
             var got = Int(
                 zlib.get_function[Int32]("gzread")(self.gz, out.unsafe_ptr().unsafe_offset(old + done), UInt32(room))
             )
-            if got < 0:
-                raise Error(t"error inflating {self.path}")
+            # zlib flags a file that ends inside a member (Z_BUF_ERROR) on the read that reaches its end; 1.3.2
+            # clears the flag on the next call.
+            if got < 0 or _gz_status(zlib, self.gz) != 0:
+                out.resize(unsafe_uninit_length=old)
+                raise Error(t"{self.path}: truncated or corrupt gzip data")
             if got == 0:
                 _ = zlib.get_function[Int32]("gzclose")(self.gz)
                 self.gz = 0
@@ -320,6 +324,13 @@ struct ByteStream(Movable):
             return False
 
 
+def _gz_status(zlib: OwnedDLHandle, gz: Int) raises -> Int32:
+    """zlib's error code for `gz` (`gzerror`), 0 when the last read went well."""
+    var errnum = Int32(0)
+    _ = zlib.get_function[Int]("gzerror")(gz, Pointer(to=errnum))
+    return errnum
+
+
 def _complete_bgzf_blocks(data: Span[UInt8, _], limit: Int) -> Tuple[Int, Bool, Bool]:
     """How many leading bytes of `data` are whole BGZF blocks, taking blocks until they inflate to `limit` bytes;
     whether a gzip member that is not BGZF starts right after them; and whether `limit` was reached."""
@@ -341,7 +352,8 @@ def _complete_bgzf_blocks(data: Span[UInt8, _], limit: Int) -> Tuple[Int, Bool, 
             if data[x] == 66 and data[x + 1] == 67 and sub_len == 2 and x + 6 <= n:
                 bsize = Int(data[x + 4]) | (Int(data[x + 5]) << 8)
             x += 4 + sub_len
-        if bsize < 0 or at + bsize + 1 > n:
+        # A block holds its header, extra field, at least an empty deflate stream and the 8-byte trailer.
+        if bsize < xlen + 19 or at + bsize + 1 > n:
             return (at, False, False)
         var end = at + bsize + 1
         inflated += (

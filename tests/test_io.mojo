@@ -2,6 +2,7 @@ from std.testing import assert_equal, assert_true, TestSuite
 from std.ffi import external_call
 
 from sporos.fasta import FastaRecords, parse_sequences, read_fasta, read_file
+from sporos.output import OutputBuffer
 from sporos.stream import RAPIDGZIP_LIBRARY, ByteStream, load_rapidgzip
 
 
@@ -64,6 +65,24 @@ def test_fastq_header_at_end() raises:
     assert_true(_is(r, 0, "ACGT") and _is(r, 1, ""))
     assert_true(r.names[1] == "r2")
     assert_equal(len(parse_sequences(String("@r").as_bytes())), 1)
+    assert_equal(len(parse_sequences(String("@r\nACG\n+\nIII").as_bytes())), 1)
+
+
+def test_fastq_malformed_records_raise() raises:
+    # No '+' line, a last record cut short, a quality line shorter or longer than its sequence.
+    for text in [
+        "@r1\nACGT\nGGGG\nIIII\n",
+        "@r1\nACGT\n+\nIIII\n@r2\nGG",
+        "@r1\nACGT\n+\nIIII\n@r2\nGG\n+\n",
+        "@r1\nACGT\n+\nII\n",
+        "@r1\r\nACGT\r\n+\r\nIIIII\r\n",
+    ]:
+        var raised = False
+        try:
+            _ = parse_sequences(text.as_bytes())
+        except:
+            raised = True
+        assert_true(raised)
 
 
 def test_pipe_input() raises:
@@ -171,6 +190,60 @@ def test_byte_stream_matches_read_file() raises:
                             assert_equal(i, -1)
                     if chunk == 4096 and whole_limit == 0:
                         assert_true(got[1] > 10)
+
+
+def _stream_raises(path: String, whole_limit: Int) -> Bool:
+    try:
+        _ = _streamed(path, 4096, whole_limit, False)
+    except:
+        return True
+    return False
+
+
+def test_byte_stream_rejects_damaged_files() raises:
+    """A gzip file cut short raises through zlib (it used to end early, silently), a BGZF block whose size field
+    is too small raises instead of reading before the buffer, and an empty file streams no chunk."""
+    var base = String("build/test_io_damaged.fq")
+    with open(base, "w") as f:
+        for r in range(20000):
+            f.write("@r", r, "\nACGTACGTTGCAAGCT", r, "\n+\nIIIIIIIIIIIIIIIIIIII\n")
+    assert_equal(_system("gzip -c " + base + " | head -c 60000 > " + base + ".cut.gz"), 0)
+    assert_true(_stream_raises(base + ".cut.gz", 0))
+    assert_true(_stream_raises(base + ".cut.gz", 1 << 30))
+    if _system("command -v bgzip > /dev/null") == 0:
+        # BSIZE is bytes 16-17 of a BGZF block: set the first block's to 0.
+        assert_equal(
+            _system(
+                "bgzip -c "
+                + base
+                + " | python3 -c 'import sys;d=bytearray(sys.stdin.buffer.read());"
+                + "d[16]=d[17]=0;sys.stdout.buffer.write(d)' > "
+                + base
+                + ".bs0.gz"
+            ),
+            0,
+        )
+        assert_true(_stream_raises(base + ".bs0.gz", 0))
+    assert_equal(_system(": > " + base + ".empty"), 0)
+    for whole_limit in [0, 1 << 30]:
+        assert_equal(_streamed(base + ".empty", 4096, whole_limit, False)[1], 0)
+
+
+def test_write_int_extremes() raises:
+    # Int.MIN used to loop forever (its negation overflows); padding on both sides.
+    var out = OutputBuffer(-1)
+    out.write_int(Int.MIN)
+    out.write_byte(ord(" "))
+    out.write_int(Int.MAX)
+    out.write_byte(ord(" "))
+    out.write_int(-7, 4)
+    out.write_int(-12, 5, left=True)
+    out.write_int(0)
+    var want = "-9223372036854775808 9223372036854775807   -7-12  0".as_bytes()
+    var got = out.take()
+    assert_equal(len(got), len(want))
+    for i in range(len(want)):
+        assert_equal(got[i], want[i])
 
 
 def main() raises:
