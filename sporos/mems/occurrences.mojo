@@ -77,6 +77,8 @@ def occurrence_counts(
         while hi < len(mems) and Int(mems[hi].query_pos) < seq_end:
             hi += 1
         var count = hi - lo
+        # Threads per group: many short reads would each start threads for a handful of MEMs.
+        var group_workers = workers if count >= _PARALLEL_MEMS else 1
         var starts = List[UInt64](unsafe_uninit_length=count)
         var lengths = List[UInt32](unsafe_uninit_length=count)
         var others = List[UInt32](unsafe_uninit_length=count)
@@ -85,8 +87,8 @@ def occurrence_counts(
             var fill = _GroupFillTask(
                 mems.unsafe_ptr().unsafe_offset(lo), starts.unsafe_ptr(), lengths.unsafe_ptr(), count, by_ref=False
             )
-            parallel_for(fill, _REF_ORDER_TASKS, workers)
-            _count_containing(starts, 0, lengths, cap, others, workers)
+            parallel_for(fill, _REF_ORDER_TASKS, group_workers)
+            _count_containing(starts, 0, lengths, cap, others, group_workers)
             for i in range(count):
                 copies[lo + i] = others[i] + 1
         if query_cap > 0:
@@ -94,13 +96,13 @@ def occurrence_counts(
             var keys = _GroupFillTask(
                 mems.unsafe_ptr().unsafe_offset(lo), starts.unsafe_ptr(), lengths.unsafe_ptr(), count, by_ref=True
             )
-            parallel_for(keys, _REF_ORDER_TASKS, workers)
-            parallel_sort(starts, workers, low_bits=32)
+            parallel_for(keys, _REF_ORDER_TASKS, group_workers)
+            parallel_sort(starts, group_workers, low_bits=32)
             var gather = _RefOrderTask(
                 mems.unsafe_ptr().unsafe_offset(lo), starts.unsafe_ptr().as_imm(), lengths.unsafe_ptr(), count
             )
-            parallel_for(gather, _REF_ORDER_TASKS, workers)
-            _count_containing(starts, 32, lengths, query_cap, others, workers)
+            parallel_for(gather, _REF_ORDER_TASKS, group_workers)
+            _count_containing(starts, 32, lengths, query_cap, others, group_workers)
             for i in range(count):
                 query_copies[lo + Int(starts[i] & 0xFFFFFFFF)] = others[i] + 1
         lo = hi

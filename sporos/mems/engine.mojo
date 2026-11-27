@@ -551,7 +551,9 @@ def find_mems(index: MemIndex, reference: SeqText, query: SeqText, threads: Int 
         out.extend(Span(results[i]))
         results[i] = List[Mem]()  # freed as it is copied: one copy at a time
     # Chunks are sorted and cover consecutive query ranges; only MEMs that
-    # start left of their anchor's chunk can be out of place, by little.
+    # start left of their anchor's chunk can be out of place, usually by little.
+    # Repeats can put many there: past a budget of moves, the radix sort.
+    var budget = 8 * len(out)
     for i in range(1, len(out)):
         var m = out[i]
         var j = i
@@ -559,4 +561,8 @@ def find_mems(index: MemIndex, reference: SeqText, query: SeqText, threads: Int 
             out[j] = out[j - 1]
             j -= 1
         out[j] = m
+        budget -= i - j
+        if budget < 0:
+            sort_mems(out)
+            break
     return out^

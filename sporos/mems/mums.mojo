@@ -35,33 +35,35 @@ def filter_mums(mems: List[Mem], query: SeqText, unique_in_query: Bool = True, t
             hi += 1
         # Query intervals: `mems` is already in query order.
         var count = hi - lo
+        # Threads per group: many short reads would each start threads for a handful of MEMs.
+        var group_workers = workers if count >= _PARALLEL_MEMS else 1
         var starts = List[UInt64](unsafe_uninit_length=count)
         var lengths = List[UInt32](unsafe_uninit_length=count)
         var fill = _GroupFillTask(
             mems.unsafe_ptr().unsafe_offset(lo), starts.unsafe_ptr(), lengths.unsafe_ptr(), count, by_ref=False
         )
-        parallel_for(fill, _REF_ORDER_TASKS, workers)
-        _mark_contained(starts, 0, lengths, keep.unsafe_ptr().unsafe_offset(lo), workers)
+        parallel_for(fill, _REF_ORDER_TASKS, group_workers)
+        _mark_contained(starts, 0, lengths, keep.unsafe_ptr().unsafe_offset(lo), group_workers)
         if unique_in_query:
             # Reference intervals, in reference order: start << 32 | member.
             var keys = _GroupFillTask(
                 mems.unsafe_ptr().unsafe_offset(lo), starts.unsafe_ptr(), lengths.unsafe_ptr(), count, by_ref=True
             )
-            parallel_for(keys, _REF_ORDER_TASKS, workers)
+            parallel_for(keys, _REF_ORDER_TASKS, group_workers)
             # Order by start only: the sweep groups equal starts in any order.
-            parallel_sort(starts, workers, low_bits=32)
+            parallel_sort(starts, group_workers, low_bits=32)
             # Gather lengths, sweep, scatter the verdicts: the random accesses
             # run in parallel, the sweep over contiguous arrays.
             var flags = List[Bool](length=count, fill=True)
             var gather = _RefOrderTask(
                 mems.unsafe_ptr().unsafe_offset(lo), starts.unsafe_ptr().as_imm(), lengths.unsafe_ptr(), count
             )
-            parallel_for(gather, _REF_ORDER_TASKS, workers)
-            _mark_contained(starts, 32, lengths, flags.unsafe_ptr(), workers)
+            parallel_for(gather, _REF_ORDER_TASKS, group_workers)
+            _mark_contained(starts, 32, lengths, flags.unsafe_ptr(), group_workers)
             var scatter = _ClearTask(
                 starts.unsafe_ptr().as_imm(), flags.unsafe_ptr().as_imm(), keep.unsafe_ptr().unsafe_offset(lo), count
             )
-            parallel_for(scatter, _REF_ORDER_TASKS, workers)
+            parallel_for(scatter, _REF_ORDER_TASKS, group_workers)
         lo = hi
     return _collect(mems, keep, workers)
 

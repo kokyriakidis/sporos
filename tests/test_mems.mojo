@@ -164,6 +164,32 @@ def test_low_complexity_repeats() raises:
     _check_mems(reference, query, MemParams.choose(20, 600, 500), 1)
 
 
+def test_find_mems_repeat_at_chunk_boundary() raises:
+    # A repeat unit just left of a query chunk boundary: 20k MEMs share starts, out of order after the chunks join.
+    var unit = random_dna(50, 3)
+    var reference = List[UInt8]()
+    for _ in range(20_000):
+        reference.extend(Span(unit))
+    var query = random_dna((1 << 18) - 10, 5)
+    for _ in range(4):
+        query.extend(Span(unit))
+    query.extend(Span(random_dna((1 << 19) - len(query), 6)))
+    var rs = List[Span[UInt8, origin_of(reference)]]()
+    rs.append(Span(reference))
+    var qs = List[Span[UInt8, origin_of(query)]]()
+    qs.append(Span(query))
+    var rtext = SeqText(rs)
+    var qtext = SeqText(qs)
+    var index = MemIndex(rtext, MemParams.choose(100, len(rtext), len(qtext)), 4)
+    var one = find_mems(index, rtext, qtext, 1)
+    assert_true(len(one) > 20_000)
+    for threads in [2, 4]:
+        var got = find_mems(index, rtext, qtext, threads)
+        assert_equal(len(got), len(one))
+        for i in range(len(one)):
+            assert_true(got[i] == one[i])
+
+
 def test_parallel_sort() raises:
     var state = UInt64(12345)
     for n in [0, 1, 1000, 70_000, 1_000_000]:
