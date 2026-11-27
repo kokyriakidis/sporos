@@ -9,7 +9,7 @@ from std.bit import count_leading_zeros
 
 from sporos.parallel import ParallelTask, parallel_for
 
-from sporos.yak.bloom import BF_N_HASHES, DEFAULT_BF_SHIFT, BloomFilters
+from sporos.yak.bloom import BF_N_HASHES, BLK_SHIFT, DEFAULT_BF_SHIFT, BloomFilters
 from sporos.alphabet import encode_into
 from sporos.packed import PackedReads
 from sporos.yak.hash import HASH_LANES, Kmer, fit_codes, nt4, run_starts, yak_hash64_64, yak_hash64_64_lanes
@@ -395,8 +395,10 @@ struct KmerCounts(Movable):
         self.tables = List[CountTable](capacity=PARTITIONS)
         for _ in range(PARTITIONS):
             self.tables.append(CountTable())
-        # `ha_ct_init`: a filter per partition only when it is bigger than the partition index itself.
-        var with_bloom = bf_shift > YAK_COUNTER_BITS
+        # `ha_ct_init`: a filter per partition only when it is bigger than the partition index itself, and
+        # `yak_bf_init` makes none (exact counts) for a shift outside [BLK_SHIFT, 64 - BLK_SHIFT].
+        var n_shift = bf_shift - YAK_COUNTER_BITS
+        var with_bloom = bf_shift > YAK_COUNTER_BITS and n_shift >= BLK_SHIFT and n_shift <= 64 - BLK_SHIFT
         var blooms = BloomFilters(PARTITIONS if with_bloom else 1, bf_shift - YAK_COUNTER_BITS if with_bloom else 12)
         var runs = max(1, threads)
         var n = len(records)

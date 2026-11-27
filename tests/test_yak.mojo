@@ -135,6 +135,12 @@ def test_counts_against_brute_force() raises:
         if entry.value >= 2:
             repeated += 1
     assert_equal(bloomed.distinct(), repeated)
+    # Shifts too small for a Bloom filter (hifiasm's -f 13 to 20) count exactly, as yak_bf_init makes none.
+    for bf_shift in [13, 16, 20]:
+        var small = KmerCounts(records, 21, 3, 6000, bf_shift)
+        assert_equal(small.distinct(), exact.distinct())
+        for entry in expected.items():
+            assert_equal(small.count(entry.key), entry.value)
     var hist = exact.histogram()
     var threes = 0
     for entry in expected.items():

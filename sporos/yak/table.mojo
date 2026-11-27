@@ -500,6 +500,12 @@ struct PositionTable(Movable):
         The reads are sketched twice, `batch` bases of them at a time, and no sketch outlives its batch. Each
         batch is sketched on `threads` threads, each its equal share of the bases, and each partition counted or
         filled on its own."""
+        # Positions pack the read in 28 bits and the offset in 27, as hifiasm's (which stops at these limits).
+        if len(reads) >= 1 << 28:
+            raise Error(t"PositionTable: {len(reads)} reads, at most 2^28 - 1")
+        for r in range(len(reads)):
+            if reads.lengths[r] >= 1 << 27:
+                raise Error(t"PositionTable: read {r} has {reads.lengths[r]} bases, at most 2^27 - 1")
         var runs = max(1, threads)
         var counts = List[CountTable](capacity=PARTITIONS)
         for _ in range(PARTITIONS):
