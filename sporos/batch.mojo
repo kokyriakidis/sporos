@@ -6,7 +6,6 @@ Splitting a short read across lanes wastes most of each lane on warm-up
 groups) and scanned together. Results are flat, with per-read offsets.
 """
 
-from std.math import ceildiv
 from std.os import abort
 
 from std.memory import unsafe_memcpy
@@ -23,6 +22,9 @@ from sporos.window import (
 )
 
 comptime _GROUPS_PER_TASK = 64
+"""At most this many lane groups of reads per task."""
+comptime _TASK_BASES = 1 << 18
+"""Fewest bases per task, unless the reads run out."""
 comptime _LONG = 1 << 13
 """Reads at least this long are scanned alone, split across all lanes."""
 comptime _SCALAR_GROUP = LANES // 4
@@ -66,8 +68,10 @@ def _windows(cfg: _Config, length: Int) -> Int:
 
 
 struct _BatchTask[mut: Bool, //, origin: Origin[mut=mut]](ParallelTask):
+    """Scans the reads `bounds[t] ..< bounds[t + 1]` into `results[t]`."""
+
     var reads: ImmPointer[Span[UInt8, Self.origin], ImmUntrackedOrigin]
-    var count: Int
+    var bounds: List[Int]
     var cfg: _Config
     var results: MutPointer[List[UInt32], MutUntrackedOrigin]
     var counts: MutPointer[Int, MutUntrackedOrigin]
@@ -75,20 +79,20 @@ struct _BatchTask[mut: Bool, //, origin: Origin[mut=mut]](ParallelTask):
     def __init__(
         out self,
         reads: ImmPointer[Span[UInt8, Self.origin], ImmUntrackedOrigin],
-        count: Int,
+        var bounds: List[Int],
         cfg: _Config,
         results: MutPointer[List[UInt32], MutUntrackedOrigin],
         counts: MutPointer[Int, MutUntrackedOrigin],
     ):
         self.reads = reads
-        self.count = count
+        self.bounds = bounds^
         self.cfg = cfg
         self.results = results
         self.counts = counts
 
     def run(self, index: Int):
-        var first = index * _GROUPS_PER_TASK * LANES
-        var last = min(self.count, first + _GROUPS_PER_TASK * LANES)
+        var first = self.bounds[index]
+        var last = self.bounds[index + 1]
         ref out = self.results[unsafe_offset=index]
         var scratch = List[UInt8]()
         var lane_outs = List[List[UInt32]](length=LANES, fill=List[UInt32]())
@@ -186,13 +190,27 @@ struct _BatchTask[mut: Bool, //, origin: Origin[mut=mut]](ParallelTask):
 def _batch[
     mut: Bool, //, origin: Origin[mut=mut]
 ](reads: List[Span[UInt8, origin]], cfg: _Config, threads: Int) -> SeedBatch:
-    var groups = ceildiv(len(reads), LANES)
-    var tasks = max(1, ceildiv(groups, _GROUPS_PER_TASK))
+    # Tasks end at read boundaries, about eight per thread by bases (so long reads spread over the threads too),
+    # at most _GROUPS_PER_TASK lane groups each.
+    var total = 0
+    for r in reads:
+        total += len(r)
+    var target = max(_TASK_BASES, total // (8 * max(1, threads)))
+    var bounds: List[Int] = [0]
+    var bases = 0
+    for i in range(len(reads)):
+        bases += len(reads[i])
+        if bases >= target or i + 1 - bounds[len(bounds) - 1] >= _GROUPS_PER_TASK * LANES:
+            bounds.append(i + 1)
+            bases = 0
+    if bounds[len(bounds) - 1] != len(reads) or len(bounds) == 1:
+        bounds.append(len(reads))
+    var tasks = len(bounds) - 1
     var results = List[List[UInt32]](length=tasks, fill=List[UInt32]())
     var counts = List[Int](length=len(reads), fill=0)
     var task = _BatchTask[origin](
         reads.unsafe_ptr().unsafe_origin_cast[ImmUntrackedOrigin](),
-        len(reads),
+        bounds.copy(),
         cfg,
         results.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
         counts.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
@@ -202,10 +220,39 @@ def _batch[
     offsets.append(0)
     for c in counts:
         offsets.append(offsets[len(offsets) - 1] + c)
-    var positions = List[UInt32](capacity=offsets[len(offsets) - 1])
-    for r in results:
-        positions.extend(Span(r))
+    var positions = List[UInt32](unsafe_uninit_length=offsets[len(offsets) - 1])
+    var copy = _CopyTask(Pointer(to=results), Pointer(to=bounds), Pointer(to=offsets), positions.unsafe_ptr())
+    parallel_for(copy, tasks, threads)
     return SeedBatch(positions^, offsets^)
+
+
+struct _CopyTask[results_origin: ImmOrigin, bounds_origin: ImmOrigin, offsets_origin: ImmOrigin, out_origin: MutOrigin](
+    ParallelTask
+):
+    """Copies task `t`'s positions to where its first read's start."""
+
+    var results: ImmPointer[List[List[UInt32]], Self.results_origin]
+    var bounds: ImmPointer[List[Int], Self.bounds_origin]
+    var offsets: ImmPointer[List[Int], Self.offsets_origin]
+    var out: MutPointer[UInt32, Self.out_origin]
+
+    def __init__(
+        out self,
+        results: ImmPointer[List[List[UInt32]], Self.results_origin],
+        bounds: ImmPointer[List[Int], Self.bounds_origin],
+        offsets: ImmPointer[List[Int], Self.offsets_origin],
+        out_positions: MutPointer[UInt32, Self.out_origin],
+    ):
+        self.results = results
+        self.bounds = bounds
+        self.offsets = offsets
+        self.out = out_positions
+
+    def run(self, t: Int):
+        ref part = self.results[][t]
+        unsafe_memcpy(
+            dest=self.out.unsafe_offset(self.offsets[][self.bounds[][t]]), src=part.unsafe_ptr(), count=len(part)
+        )
 
 
 def minimizers_batch[

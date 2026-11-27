@@ -67,5 +67,20 @@ def test_syncmers_batch_matches_single_reads() raises:
                 _check_same(several.seeds(i), expected, "open, several offsets")
 
 
+def test_long_read_batch_splits_across_tasks() raises:
+    # Enough bases for several tasks (cut by bases): long reads among short, every thread count the same seeds.
+    var all = random_dna(3_000_000, 17, 0.003)
+    var spans = List[Span[UInt8, origin_of(all)]]()
+    var at = 0
+    for i in range(150):
+        var length = 20_000 + i * 7 if i % 3 != 0 else 150 + i
+        spans.append(Span(all)[at : at + length])
+        at += length
+    for threads in [1, 2, 8]:
+        var batch = minimizers_batch(spans, 21, 11, True, threads)
+        for i in range(len(spans)):
+            _check_same(batch.seeds(i), minimizer_positions(spans[i], 21, 11, True), String(t"long read {i}"))
+
+
 def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()
