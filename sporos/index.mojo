@@ -20,7 +20,7 @@ the text.
 
 from std.bit import bit_reverse, count_trailing_zeros, pop_count
 from std.math import ceildiv, iota
-from std.memory import pack_bits
+from std.memory import pack_bits, unsafe_memcpy
 
 from std.os import abort
 from std.sys import size_of
@@ -324,27 +324,23 @@ struct SeedIndex(Movable):
         var bucket_bits = 64 - Int(self.table.shift)
         self.verify = k > 32 or 2 * k > bucket_bits + 31
 
-    def occurrence_cutoff(self, keep_fraction: Float64) -> Int:
+    def occurrence_cutoff(self, keep_fraction: Float64, threads: Int = 1) -> Int:
         """The smallest occurrence count such that `keep_fraction` of the
         distinct indexed k-mers occur at most that often (for `lookup`'s
         `max_occurrences`, like GraphAligner's quantile cutoff). Counts are
         exact when `verify` is false; otherwise k-mers sharing a fingerprint
-        are counted together."""
+        are counted together. Buckets are counted in parallel slices."""
+        var buckets = len(self.table.offsets) - 1
+        var slices = max(1, min(threads * 8, buckets >> 12))
+        var parts = List[List[Int]](length=slices, fill=List[Int]())
+        var task = _OccurrenceTask(Pointer(to=self.table), parts.unsafe_ptr(), buckets, slices)
+        parallel_for(task, slices, threads)
         var counts = List[Int]()
-        var ent = self.table.entries.unsafe_ptr()
-        var off = self.table.offsets.unsafe_ptr()
-        for b in range(len(self.table.offsets) - 1):
-            var e = Int(off[unsafe_offset=b])
-            var end = Int(off[unsafe_offset=b + 1])
-            while e < end:
-                var fp = ent[unsafe_offset=e] >> 33
-                var run = 0
-                while e < end and ent[unsafe_offset=e] >> 33 == fp:
-                    run += 1
-                    e += 1
-                if len(counts) <= run:
-                    counts.resize(run + 1, 0)
-                counts[run] += 1
+        for part in parts:
+            if len(counts) < len(part):
+                counts.resize(len(part), 0)
+            for i in range(len(part)):
+                counts[i] += part[i]
         var distinct = 0
         for c in counts:
             distinct += c
@@ -406,7 +402,7 @@ struct SeedIndex(Movable):
             var task = _LookupTask[origin](
                 Pointer(to=self).unsafe_origin_cast[ImmUntrackedOrigin](),
                 reads.unsafe_ptr().unsafe_origin_cast[ImmUntrackedOrigin](),
-                bounds^,
+                bounds.copy(),
                 all_kmers,
                 max_occurrences,
                 results.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
@@ -414,9 +410,9 @@ struct SeedIndex(Movable):
             )
             parallel_for(task, tasks, threads)
         var offsets = _prefix_sums(counts)
-        var hits = List[SeedHit](capacity=offsets[len(offsets) - 1])
-        for r in results:
-            hits.extend(Span(r))
+        var hits = List[SeedHit](unsafe_uninit_length=offsets[len(offsets) - 1])
+        var copy = _CopyHitsTask(Pointer(to=results), Pointer(to=bounds), Pointer(to=offsets), hits.unsafe_ptr())
+        parallel_for(copy, tasks, threads)
         return SeedHits(hits^, offsets^)
 
     def _lookup_reads[
@@ -648,3 +644,71 @@ struct _LookupTask[mut: Bool, //, origin: Origin[mut=mut]](ParallelTask):
             )
         except e:
             abort(String(t"seed lookup failed: {e}"))
+
+
+struct _CopyHitsTask[
+    results_origin: ImmOrigin, bounds_origin: ImmOrigin, offsets_origin: ImmOrigin, out_origin: MutOrigin
+](ParallelTask):
+    """Copies task `t`'s hits to where its first read's hits start."""
+
+    var results: ImmPointer[List[List[SeedHit]], Self.results_origin]
+    var bounds: ImmPointer[List[Int], Self.bounds_origin]
+    var offsets: ImmPointer[List[Int], Self.offsets_origin]
+    var out: MutPointer[SeedHit, Self.out_origin]
+
+    def __init__(
+        out self,
+        results: ImmPointer[List[List[SeedHit]], Self.results_origin],
+        bounds: ImmPointer[List[Int], Self.bounds_origin],
+        offsets: ImmPointer[List[Int], Self.offsets_origin],
+        out_hits: MutPointer[SeedHit, Self.out_origin],
+    ):
+        self.results = results
+        self.bounds = bounds
+        self.offsets = offsets
+        self.out = out_hits
+
+    def run(self, t: Int):
+        ref part = self.results[][t]
+        unsafe_memcpy(
+            dest=self.out.unsafe_offset(self.offsets[][self.bounds[][t]]), src=part.unsafe_ptr(), count=len(part)
+        )
+
+
+struct _OccurrenceTask[table_origin: ImmOrigin, out_origin: MutOrigin](ParallelTask):
+    """Histogram of k-mer occurrence counts over one slice of the buckets."""
+
+    var table: ImmPointer[HashTable, Self.table_origin]
+    var parts: MutPointer[List[Int], Self.out_origin]
+    var buckets: Int
+    var slices: Int
+
+    def __init__(
+        out self,
+        table: ImmPointer[HashTable, Self.table_origin],
+        parts: MutPointer[List[Int], Self.out_origin],
+        buckets: Int,
+        slices: Int,
+    ):
+        self.table = table
+        self.parts = parts
+        self.buckets = buckets
+        self.slices = slices
+
+    def run(self, t: Int):
+        ref counts = self.parts[unsafe_offset=t]
+        var ent = self.table[].entries.unsafe_ptr()
+        var off = self.table[].offsets.unsafe_ptr()
+        var per = ceildiv(self.buckets, self.slices)
+        for b in range(t * per, min(self.buckets, (t + 1) * per)):
+            var e = Int(off[unsafe_offset=b])
+            var end = Int(off[unsafe_offset=b + 1])
+            while e < end:
+                var fp = ent[unsafe_offset=e] >> 33
+                var run = 0
+                while e < end and ent[unsafe_offset=e] >> 33 == fp:
+                    run += 1
+                    e += 1
+                if len(counts) <= run:
+                    counts.resize(run + 1, 0)
+                counts[run] += 1

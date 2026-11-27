@@ -101,7 +101,7 @@ def search_encoded(
         var padded = codes.copy()
         padded.resize(bounds[len(bounds) - 1] + 32, UInt8(4))
         return search_encoded(fm, padded, bounds, min_len, max_hits, min_occurrences, max_occurrences, threads)
-    if threads > 1 and len(bounds) - 1 >= 2 * _SLICE_QUERIES:
+    if threads > 1 and len(bounds) > 2 and bounds[len(bounds) - 1] - bounds[0] >= 2 * _SLICE_BASES:
         return _search_parallel(fm, codes, bounds, min_len, max_hits, min_occurrences, max_occurrences, threads)
     var found = List[_Found]()
     _search(fm, codes.unsafe_ptr(), bounds, max(min_len, 1), max(min_occurrences, 1), max_hits >= 1, found)
@@ -147,8 +147,8 @@ def search_encoded(
     return result^
 
 
-comptime _SLICE_QUERIES = 1 << 11
-"""Queries per task when many are searched with several threads."""
+comptime _SLICE_BASES = 1 << 16
+"""Fewest query bases per task when queries are searched with several threads."""
 
 
 def _search_parallel(
@@ -164,7 +164,14 @@ def _search_parallel(
     """`search_encoded` over slices of queries in parallel, results joined
     in query order."""
     var nq = len(bounds) - 1
-    var slices = (nq + _SLICE_QUERIES - 1) // _SLICE_QUERIES
+    # Slices end at query boundaries, about eight per thread by bases, so long queries spread too.
+    var target = max(_SLICE_BASES, (bounds[nq] - bounds[0]) // (8 * threads))
+    var cuts: List[Int] = [0]
+    for q in range(1, nq):
+        if bounds[q] - bounds[cuts[len(cuts) - 1]] >= target:
+            cuts.append(q)
+    cuts.append(nq)
+    var slices = len(cuts) - 1
     var parts = List[Smems](capacity=slices)
     for _ in range(slices):
         parts.append(Smems())
@@ -172,8 +179,8 @@ def _search_parallel(
         Pointer(to=fm).as_imm(),
         Pointer(to=codes).as_imm(),
         Pointer(to=bounds).as_imm(),
+        Pointer(to=cuts).as_imm(),
         parts.unsafe_ptr(),
-        nq,
         min_len,
         max_hits,
         min_occurrences,
@@ -193,16 +200,20 @@ def _search_parallel(
     return out^
 
 
-struct _SliceTask[fm_origin: ImmOrigin, codes_origin: ImmOrigin, bounds_origin: ImmOrigin, out_origin: MutOrigin](
-    ParallelTask
-):
-    """Searches one slice of `_SLICE_QUERIES` queries into its own `Smems`."""
+struct _SliceTask[
+    fm_origin: ImmOrigin,
+    codes_origin: ImmOrigin,
+    bounds_origin: ImmOrigin,
+    cuts_origin: ImmOrigin,
+    out_origin: MutOrigin,
+](ParallelTask):
+    """Searches the queries `cuts[i] ..< cuts[i + 1]` into their own `Smems`."""
 
     var fm: ImmPointer[FMIndex, Self.fm_origin]
     var codes: ImmPointer[List[UInt8], Self.codes_origin]
     var bounds: ImmPointer[List[Int], Self.bounds_origin]
+    var cuts: ImmPointer[List[Int], Self.cuts_origin]
     var parts: MutPointer[Smems, Self.out_origin]
-    var queries: Int
     var min_len: Int
     var max_hits: Int
     var min_occurrences: Int
@@ -213,8 +224,8 @@ struct _SliceTask[fm_origin: ImmOrigin, codes_origin: ImmOrigin, bounds_origin: 
         fm: ImmPointer[FMIndex, Self.fm_origin],
         codes: ImmPointer[List[UInt8], Self.codes_origin],
         bounds: ImmPointer[List[Int], Self.bounds_origin],
+        cuts: ImmPointer[List[Int], Self.cuts_origin],
         parts: MutPointer[Smems, Self.out_origin],
-        queries: Int,
         min_len: Int,
         max_hits: Int,
         min_occurrences: Int,
@@ -223,16 +234,16 @@ struct _SliceTask[fm_origin: ImmOrigin, codes_origin: ImmOrigin, bounds_origin: 
         self.fm = fm
         self.codes = codes
         self.bounds = bounds
+        self.cuts = cuts
         self.parts = parts
-        self.queries = queries
         self.min_len = min_len
         self.max_hits = max_hits
         self.min_occurrences = min_occurrences
         self.max_occurrences = max_occurrences
 
     def run(self, index: Int):
-        var lo = index * _SLICE_QUERIES
-        var hi = min(self.queries, lo + _SLICE_QUERIES)
+        var lo = self.cuts[][index]
+        var hi = self.cuts[][index + 1]
         # Bounds stay absolute offsets into the shared codes.
         var sub = List[Int](capacity=hi - lo + 1)
         for q in range(lo, hi + 1):

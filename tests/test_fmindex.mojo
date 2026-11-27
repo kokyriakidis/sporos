@@ -195,5 +195,86 @@ def test_fm_smems_no_bases() raises:
     assert_equal(len(loaded.smems(qspans, 1).smems), 0)
 
 
+def test_fm_threads_agree() raises:
+    # Enough query bases for parallel slices, a few long queries among short ones: every thread count agrees.
+    var reference = random_dna(200_000, 51, 0.001)
+    var spans = List[Span[UInt8, origin_of(reference)]]()
+    spans.append(Span(reference))
+    var names: List[String] = ["r"]
+    var fm = FMIndex.build(spans, names, 2)
+    var queries = _reads(reference, 3000, 52)
+    var buffer = List[UInt8]()
+    var bounds: List[Int] = [0]
+    for i in range(len(queries)):
+        if i % 500 == 0:
+            buffer.extend(Span(reference)[i * 50 : i * 50 + 20_000])
+        else:
+            buffer.extend(Span(queries[i]))
+        bounds.append(len(buffer))
+    var qspans = List[Span[UInt8, origin_of(buffer)]]()
+    for i in range(len(queries)):
+        qspans.append(Span(buffer)[bounds[i] : bounds[i + 1]])
+    var one = fm.smems(qspans, 19, max_hits=5, threads=1)
+    for threads in [2, 3, 8]:
+        var got = fm.smems(qspans, 19, max_hits=5, threads=threads)
+        assert_true(got.offsets == one.offsets)
+        assert_equal(len(got.smems), len(one.smems))
+        for i in range(len(one.smems)):
+            assert_true(got.smems[i] == one.smems[i])
+        assert_equal(len(got.hits), len(one.hits))
+        for i in range(len(one.hits)):
+            assert_true(got.hits[i] == one.hits[i])
+
+
+def test_fm_load_rejects_corrupt_files() raises:
+    # Every header word changed, or the file cut short, raises instead of crashing or loading wrong.
+    var reference = random_dna(5000, 11)
+    var spans = List[Span[UInt8, origin_of(reference)]]()
+    spans.append(Span(reference))
+    var names: List[String] = ["r"]
+    FMIndex.build(spans, names, 1).save("build/test_fm_good.sfm")
+    var good: List[UInt8]
+    with open("build/test_fm_good.sfm", "r") as f:
+        good = f.read_bytes()
+    _ = FMIndex.load("build/test_fm_good.sfm")
+    # Header words 1-7 (rows, half, separators, runs, sequences, cache k, sample bits) at byte 16 + 8 * (i - 1).
+    for word in range(1, 8):
+        for delta in [-1, 1, 1 << 40]:
+            var bad = good.copy()
+            var at = 8 + 8 * word
+            var value = UInt64(0)
+            for b in range(8):
+                value |= UInt64(bad[at + b]) << UInt64(8 * b)
+            value = value + UInt64(delta) if delta > 0 or value > 0 else UInt64(1)
+            for b in range(8):
+                bad[at + b] = UInt8((value >> UInt64(8 * b)) & 0xFF)
+            with open("build/test_fm_bad.sfm", "w") as f:
+                f.write_bytes(Span(bad))
+            var raised = False
+            try:
+                _ = FMIndex.load("build/test_fm_bad.sfm", 2)
+            except:
+                raised = True
+            if not raised:
+                raise Error(String(t"header word {word} changed by {delta} loaded"))
+    for cut in [len(good) - 1, len(good) - 9, len(good) // 2, 20]:
+        with open("build/test_fm_bad.sfm", "w") as f:
+            f.write_bytes(Span(good)[:cut])
+        var raised = False
+        try:
+            _ = FMIndex.load("build/test_fm_bad.sfm", 2)
+        except:
+            raised = True
+        assert_true(raised)
+    # A names list that does not match the sequences is refused when building.
+    var two: List[String] = ["a", "b"]
+    var raised = False
+    try:
+        _ = FMIndex.build(spans, two, 1)
+    except:
+        raised = True
+    assert_true(raised)
+
+
 def main() raises:
     TestSuite.discover_tests[__functions_in_module()]().run()

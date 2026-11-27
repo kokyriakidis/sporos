@@ -191,7 +191,7 @@ def run_seed_index(args: List[String]) raises:
         raise Error("--open applies to --syncmers")
     var index = SeedIndex(seqs, k, w, scheme, threads, open_offsets=open_offsets)
     if keep > 0.0:
-        max_occ = index.occurrence_cutoff(keep)
+        max_occ = index.occurrence_cutoff(keep, threads)
     _log(verbose, String(t"index: {_seconds(start)} s ({len(index.table)} seeds, max occurrences {max_occ})"))
     start = perf_counter_ns()
     # Rounds of read slices looked up and formatted in parallel into reused

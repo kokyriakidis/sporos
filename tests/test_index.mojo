@@ -274,6 +274,19 @@ def test_occurrence_cutoff() raises:
     var index = SeedIndex(seqs, 15, 1, ALL_KMERS)
     assert_equal(index.occurrence_cutoff(0.5), 1)
     assert_true(index.occurrence_cutoff(1.0) >= 10)
+    # Large enough for parallel slices: every thread count gives the serial answer.
+    var big = random_dna(2_000_000, 902)
+    for copy in range(1, 2000):
+        for i in range(30):
+            big[copy * 997 + i] = big[i]
+    var bigs = List[Span[UInt8, origin_of(big)]]()
+    bigs.append(Span(big))
+    var big_index = SeedIndex(bigs, 15, 1, ALL_KMERS, 4)
+    for fraction in [0.5, 0.99999, 0.999999, 1.0]:
+        var serial = big_index.occurrence_cutoff(fraction)
+        for threads in [2, 8]:
+            assert_equal(big_index.occurrence_cutoff(fraction, threads), serial)
+    assert_true(big_index.occurrence_cutoff(1.0, 8) >= 2000)
 
 
 def main() raises:
