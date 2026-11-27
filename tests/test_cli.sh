@@ -99,7 +99,7 @@ done
 # A <reference>.sfm older than the reference is not used: the reference changed since.
 cp query.fa changed.fa
 "$sporos" index -t 2 changed.fa changed.fa.sfm
-touch -d '2000-01-01' changed.fa.sfm
+touch -t 200001010000 changed.fa.sfm
 cp ref.fa changed.fa
 check "smem: a stale <reference>.sfm is ignored" "$(digest "$sporos" smem --engine mem -l 20 changed.fa reads.fq)" \
     "$(digest "$sporos" smem -l 20 changed.fa reads.fq)"
@@ -117,6 +117,9 @@ check "smem finds the reverse piece" "$("$sporos" smem -l 100 ref.fa query.fa | 
 echo "errors"
 if "$sporos" minimizers -k 2>/dev/null; then check "missing option value is an error" 1 0; else check "missing option value is an error" 1 1; fi
 if "$sporos" mem -l 0 ref.fa query.fa >/dev/null 2>&1; then check "-l 0 is rejected" 1 0; else check "-l 0 is rejected" 1 1; fi
+for bad in "smem -l 0" "smem -w -1" "seeds -k 19 --max-occ -3" "seeds -k 19 --keep 2" "seeds -k 19 --syncmers"; do
+    if "$sporos" $bad ref.fa query.fa >/dev/null 2>&1; then check "$bad is rejected" 1 0; else check "$bad is rejected" 1 1; fi
+done
 for cmd in "mem" "smem" "seeds -k 19" "minimizers -k 21 -w 11"; do
     if "$sporos" $cmd -t 0 ref.fa query.fa >/dev/null 2>&1; then check "$cmd -t 0 is rejected" 1 0; else check "$cmd -t 0 is rejected" 1 1; fi
 done

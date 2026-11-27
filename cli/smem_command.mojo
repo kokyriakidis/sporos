@@ -98,6 +98,7 @@ def _fm_index_path(reference: String) -> String:
         return String()
     try:
         if stat(path).st_mtimespec.as_nanoseconds() < stat(reference).st_mtimespec.as_nanoseconds():
+            print(t"sporos smem: {path} is older than {reference}; not used", file=stderr)
             return String()
     except:
         return String()
@@ -150,6 +151,10 @@ def run_smem(args: List[String]) raises:
         i += 1
     if len(paths) != 2:
         raise Error(USAGE)
+    if min_len < 1:
+        raise Error(t"-l takes a length of at least 1, not {min_len}")
+    if max_hits < 0:
+        raise Error(t"-w takes a count (0: no hits listed), not {max_hits}")
     var start = perf_counter_ns()
     var index_path = _fm_index_path(paths[0]) if engine != "mem" else String()
     var query = read_fasta(paths[1], threads)

@@ -175,6 +175,13 @@ def run_seed_index(args: List[String]) raises:
         i += 1
     if len(paths) != 2:
         raise Error(USAGE)
+    # Checked before the inputs are read, which can take minutes.
+    if max_occ < 0:
+        raise Error(t"--max-occ takes a count (0: no limit), not {max_occ}")
+    if keep < 0.0 or keep > 1.0:
+        raise Error(t"--keep takes a fraction in [0, 1], not {keep}")
+    if scheme == SYNCMER_SEEDS and s == 0:
+        raise Error("--syncmers needs -s (the s-mer length)")
     var start = perf_counter_ns()
     var reference = read_fasta(paths[0], threads)
     var reads = read_fasta(paths[1], threads)
@@ -184,8 +191,6 @@ def run_seed_index(args: List[String]) raises:
     for r in range(len(reference)):
         seqs.append(reference.seq(r))
     if scheme == SYNCMER_SEEDS:
-        if s == 0:
-            raise Error("--syncmers needs -s (the s-mer length)")
         w = s  # SeedIndex takes the syncmers' s-mer length as `w`
     elif len(open_offsets) > 0:
         raise Error("--open applies to --syncmers")
