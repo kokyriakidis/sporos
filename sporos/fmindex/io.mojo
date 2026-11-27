@@ -1,10 +1,12 @@
 """Saving and loading an FM-index (one file; the large arrays are read in
 parallel into huge pages)."""
 
+from std.os import stat
+
 from sporos.parallel import ParallelTask, parallel_for
 
 from .build import _aligned_first, _huge_cache, _huge_uninit
-from .index import FMIndex, _MAGIC, _SAMPLE_BYTES, _VERSION
+from .index import FMIndex, _MAGIC, _MAX_CACHE_K, _SAMPLE_BYTES, _VERSION
 
 
 def save_index(fm: FMIndex, path: String) raises:
@@ -53,11 +55,40 @@ def load_index(path: String, threads: Int = 1) raises -> FMIndex:
         _read_words(f, header)
         if header[0] != UInt64(_VERSION):
             raise Error(t"{path}: unsupported FM-index version {header[0]}")
-        index.rows = Int(header[1])
-        index.half = Int(header[2])
+        # The header sizes every allocation and offset below: check it is one `build_index` writes.
+        var size = Int(stat(path).st_size)
+        var half = header[2]
         var nsep = Int(header[3])
         var nruns = Int(header[4])
         var nseqs = Int(header[5])
+        var expected_k = 0
+        while expected_k < _MAX_CACHE_K and (UInt64(1) << UInt64(2 * (expected_k + 3))) <= 2 * half:
+            expected_k += 1
+        if (
+            half > UInt64(UInt32.MAX)
+            or header[1] != 2 * half
+            or header[3] != 2 * header[4]
+            or header[4] > half
+            or header[5] > UInt64(size)
+            or header[6] != UInt64(expected_k if expected_k >= 4 else 0)
+            or header[7] < 1
+            or header[7] > 40
+        ):
+            raise Error(t"{path}: corrupt FM-index header")
+        var rows = Int(header[1])
+        var sample_bits = Int(header[7])
+        var fixed = (
+            8 * (1 + len(header))
+            + ((rows >> 7) + 1) * 64
+            + (((rows + (1 << sample_bits) - 1) >> sample_bits) * _SAMPLE_BYTES + 8)
+            + ((Int(half) >> 5) + 2) * 8
+            + (16 << (2 * Int(header[6])) if header[6] > 0 else 0)
+        )
+        # The tail: the int arrays, then one length word and the bytes of each name.
+        if fixed + 8 * (2 * nsep + 3 * nruns + 1 + 2 * nseqs) > size:
+            raise Error(t"{path}: truncated FM-index file")
+        index.rows = rows
+        index.half = Int(half)
         # The large arrays are read in parallel below; skip them here.
         var nblocks = (index.rows >> 7) + 1
         index._blocks = _huge_uninit[DType.uint64](nblocks * 8 + 8)
@@ -84,15 +115,27 @@ def load_index(path: String, threads: Int = 1) raises -> FMIndex:
         index.run_seq = _read_ints(f, nruns)
         index.run_ref = _read_ints(f, nruns)
         index.lengths = _read_ints(f, nseqs)
+        at += 8 * (2 * nsep + 3 * nruns + 1 + nseqs)
         var offset = 0
         for s in range(nseqs):
             index.offsets.append(offset)
             offset += index.lengths[s] + 1
             var length = List[UInt64](length=1, fill=0)
             _read_words(f, length)
+            at += 8
+            if length[0] > UInt64(size - at):
+                raise Error(t"{path}: truncated FM-index file")
             var bytes = List[UInt8](length=Int(length[0]), fill=0)
             _read_exact(f, bytes.unsafe_ptr(), len(bytes))
+            at += len(bytes)
             index.names.append(String(unsafe_from_utf8=Span(bytes)))
+        if at != size:
+            raise Error(t"{path}: corrupt FM-index file (size)")
+        for i in range(nruns):
+            if index.run_seq[i] >= nseqs or index.run_text[i] > index.run_text[i + 1]:
+                raise Error(t"{path}: corrupt FM-index runs")
+        if nruns > 0 and index.run_text[nruns] != index.half:
+            raise Error(t"{path}: corrupt FM-index runs")
     var failed = List[Int](length=1, fill=0)
     for r in ranges:
         var slices = max(1, min(threads, r[2] >> 24))

@@ -32,8 +32,11 @@ def parallel_sort(mut keys: List[UInt64], var threads: Int, low_bits: Int = 0):
     for k in keys:
         top = max(top, k)
     var bits = 64 - Int(count_leading_zeros(top | 1))
-    var shift = UInt64(max(0, bits - _BUCKET_BITS))
-    var buckets = 1 << min(bits, _BUCKET_BITS)
+    if bits <= low_bits:
+        return  # every key ties: input order, as the serial sort leaves it
+    # Never bucket on bits below low_bits: ties keep input order at every thread count.
+    var shift = UInt64(max(low_bits, bits - _BUCKET_BITS))
+    var buckets = 1 << (bits - Int(shift))
     var chunks = threads * 4
     var histogram_alloc = alloc(Layout[Int](length=chunks * buckets))
     var histogram = histogram_alloc.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
@@ -56,10 +59,8 @@ def parallel_sort(mut keys: List[UInt64], var threads: Int, low_bits: Int = 0):
     var dst = sorted_alloc.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
     var scatter_task = _ScatterTask(src, dst, n, chunks, histogram, buckets, shift)
     parallel_for(scatter_task, chunks, threads)
-    var sort_task = _BucketSortTask(dst, starts, low_bits, Int(shift))
+    var sort_task = _BucketSortTask(dst, src, starts, low_bits, Int(shift))
     parallel_for(sort_task, buckets, threads)
-    for i in range(n):
-        src[unsafe_offset=i] = dst[unsafe_offset=i]
     dealloc(histogram_alloc^)
     dealloc(starts_alloc^)
     dealloc(sorted_alloc^)
@@ -136,7 +137,10 @@ struct _ScatterTask(ParallelTask):
 
 
 struct _BucketSortTask(ParallelTask):
+    """Sorts one bucket of `keys` and copies it back to `out`."""
+
     var keys: MutPointer[UInt64, MutUntrackedOrigin]
+    var out: MutPointer[UInt64, MutUntrackedOrigin]
     var starts: MutPointer[Int, MutUntrackedOrigin]
     var low_bits: Int
     var bucket_shift: Int
@@ -144,11 +148,13 @@ struct _BucketSortTask(ParallelTask):
     def __init__(
         out self,
         keys: MutPointer[UInt64, MutUntrackedOrigin],
+        out_keys: MutPointer[UInt64, MutUntrackedOrigin],
         starts: MutPointer[Int, MutUntrackedOrigin],
         low_bits: Int,
         bucket_shift: Int,
     ):
         self.keys = keys
+        self.out = out_keys
         self.starts = starts
         self.low_bits = low_bits
         self.bucket_shift = bucket_shift
@@ -156,14 +162,17 @@ struct _BucketSortTask(ParallelTask):
     def run(self, index: Int):
         var lo = self.starts[unsafe_offset=index]
         var hi = self.starts[unsafe_offset=index + 1]
-        if hi - lo <= 1:
-            return
-        if self.low_bits == 0:
-            sort(Span(unsafe_ptr=self.keys.unsafe_offset(lo), length=hi - lo))
-            return
-        # Keys of one bucket share their bits from bucket_shift up.
-        var scratch = List[UInt64](unsafe_uninit_length=hi - lo)
-        _radix_sort(self.keys.unsafe_offset(lo), scratch.unsafe_ptr(), hi - lo, self.low_bits, self.bucket_shift)
+        if hi - lo > 1:
+            if self.low_bits == 0:
+                sort(Span(unsafe_ptr=self.keys.unsafe_offset(lo), length=hi - lo))
+            else:
+                # Keys of one bucket share their bits from bucket_shift up.
+                var scratch = List[UInt64](unsafe_uninit_length=hi - lo)
+                _radix_sort(
+                    self.keys.unsafe_offset(lo), scratch.unsafe_ptr(), hi - lo, self.low_bits, self.bucket_shift
+                )
+        for i in range(lo, hi):
+            self.out[unsafe_offset=i] = self.keys[unsafe_offset=i]
 
 
 comptime _DIGIT_BITS = 11

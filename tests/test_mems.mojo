@@ -176,6 +176,7 @@ def test_parallel_sort() raises:
                 keys.append(state >> UInt64(64 - bits))
             var expected = keys.copy()
             sort(Span(expected))
+            var serial_partial = List[UInt64]()
             for threads in [1, 4]:
                 var got = keys.copy()
                 parallel_sort(got, threads)
@@ -189,6 +190,11 @@ def test_parallel_sort() raises:
                 for i in range(1, n):
                     if partial[i - 1] >> UInt64(bits // 2) > partial[i] >> UInt64(bits // 2):
                         raise Error(String(t"n={n} bits={bits} threads={threads}: high bits out of order at {i}"))
+                # Ties keep input order, so every thread count gives the serial order.
+                if threads == 1:
+                    serial_partial = partial.copy()
+                elif partial != serial_partial:
+                    raise Error(String(t"n={n} bits={bits} threads={threads}: tie order differs from one thread"))
                 sort(Span(partial))
                 for i in range(n):
                     if partial[i] != expected[i]:
