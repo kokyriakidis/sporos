@@ -44,6 +44,9 @@ struct SeqText(Movable, Sized):
         for w in range(_PAD_WORDS):
             self.masks[w] = UInt64.MAX
             self.masks[nwords - 1 - w] = UInt64.MAX
+        # The rest of the text's last word is past its end too: never-match, as the padding.
+        if total % _BASES != 0:
+            self.masks[_PAD_WORDS + total // _BASES] = UInt64.MAX << UInt64(2 * (total % _BASES))
         self.starts = List[Int](capacity=len(seqs))
         self.lengths = List[Int](capacity=len(seqs))
         var off = 0

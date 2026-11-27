@@ -331,7 +331,7 @@ def _gz_status(zlib: OwnedDLHandle, gz: Int) raises -> Int32:
     return errnum
 
 
-def _complete_bgzf_blocks(data: Span[UInt8, _], limit: Int) -> Tuple[Int, Bool, Bool]:
+def _complete_bgzf_blocks(data: Span[UInt8, _], limit: Int) raises -> Tuple[Int, Bool, Bool]:
     """How many leading bytes of `data` are whole BGZF blocks, taking blocks until they inflate to `limit` bytes;
     whether a gzip member that is not BGZF starts right after them; and whether `limit` was reached."""
     var n = len(data)
@@ -353,7 +353,9 @@ def _complete_bgzf_blocks(data: Span[UInt8, _], limit: Int) -> Tuple[Int, Bool, 
                 bsize = Int(data[x + 4]) | (Int(data[x + 5]) << 8)
             x += 4 + sub_len
         # A block holds its header, extra field, at least an empty deflate stream and the 8-byte trailer.
-        if bsize < xlen + 19 or at + bsize + 1 > n:
+        if bsize >= 0 and bsize < xlen + 19:
+            raise Error("corrupt BGZF block size")
+        if bsize < 0 or at + bsize + 1 > n:
             return (at, False, False)
         var end = at + bsize + 1
         inflated += (
