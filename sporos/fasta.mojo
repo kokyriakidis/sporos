@@ -209,7 +209,7 @@ def parse_fasta_in_place(var bytes: List[UInt8]) raises -> FastaRecords:
                 and src[unsafe_offset=j] != _RETURN
             ):
                 j += 1
-            records.names.append(String(StringSlice(unsafe_from_utf8=Span(bytes)[name_start:j])))
+            records.names.append(String(StringSlice(unsafe_from_utf8=Span(unsafe_ptr=src.unsafe_offset(name_start), length=j - name_start))))
             records.starts.append(at)
             records.lengths.append(0)
             i = _line_end(src, j, n) + 1
@@ -389,7 +389,7 @@ def _parse_fasta_parallel(var bytes: List[UInt8], threads: Int) raises -> FastaR
     for c in range(chunks):
         ref found = headers[c]
         for h in range(0, len(found), 3):
-            records.names.append(String(StringSlice(unsafe_from_utf8=Span(bytes)[found[h + 1] : found[h + 2]])))
+            records.names.append(String(StringSlice(unsafe_from_utf8=Span(unsafe_ptr=src.unsafe_offset(found[h + 1]), length=found[h + 2] - found[h + 1]))))
             records.starts.append(counts[c] + found[h])
     for r in range(len(records.starts)):
         var end = records.starts[r + 1] if r + 1 < len(records.starts) else len(data)

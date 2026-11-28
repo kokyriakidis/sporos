@@ -28,7 +28,7 @@ def _mutate(src: List[UInt8], rate_per_million: Int, rng_seed: Int) -> List[UInt
         state ^= state >> 27
         var r = state * 0x2545F4914F6CDD1D
         if Int(r % 1_000_000) < rate_per_million:
-            out[i] = UInt8(ord("ACGT"[byte=Int((r >> 40) % 4)]))
+            out[i] = "ACGT".as_bytes()[Int((r >> 40) % 4)]
     if len(out) > 400:
         for i in range(150):
             out[len(out) - 200 + i] = out[100 + i]
@@ -99,7 +99,7 @@ def _tandem(units: Int, unit: StringSlice, rng_seed: Int) -> List[UInt8]:
         var at = len(out)
         out.extend(bytes)
         if r % 5 == 0:
-            out[at + Int((r >> 20) % UInt64(len(bytes)))] = UInt8(ord("ACGT"[byte=Int((r >> 40) % 4)]))
+            out[at + Int((r >> 20) % UInt64(len(bytes)))] = "ACGT".as_bytes()[Int((r >> 40) % 4)]
     out.extend(random_dna(80, rng_seed + 1))
     return out^
 

@@ -194,8 +194,8 @@ struct ByteStream(Movable):
         # zlib gets its own descriptor, positioned at `offset`, so that it can carry on mid-file.
         var f = open(self.path, "r")
         _ = f.seek(offset)
-        var fd = external_call["dup", Int32](Int32(f._get_raw_fd()))
-        f.close()
+        var fd = external_call["dup", Int32](Int32(f._get_raw_fd()._value))
+        f^.close()
         if fd < 0:
             raise Error(t"cannot open {self.path}")
         var mode: List[UInt8] = [UInt8(ord("r")), UInt8(ord("b")), 0]

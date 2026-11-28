@@ -150,7 +150,7 @@ struct FMIndex(Movable):
     # ---------------------------------------------------------------- ranks
 
     @inline(.always)
-    def _block_ptr(self) -> ImmPointer[UInt64, origin_of(self._blocks)]:
+    def _block_ptr(self) -> type_of(self._blocks.unsafe_ptr().as_imm()):
         return self._blocks.unsafe_ptr().as_imm().unsafe_offset(self._first)
 
     @inline(.always)

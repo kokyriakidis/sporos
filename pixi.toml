@@ -12,8 +12,8 @@ license-file = "LICENSE"
 [dependencies]
 # Pinned: nightlies change the language from day to day. Move it on purpose, rebuild and test, then re-run the
 # benchmarks (`SPOROS_ONLY=1 bash benchmarks/competitors/run_all.sh`).
-mojo = "==1.2.0.dev2026102005"
-libdeflate = ">=1.26,<2"
+mojo = "==1.3.0.dev2026112705"
+libdeflate = ">=1.25,<2"
 libsais = ">=2.12,<3"
 
 # scripts/bundle.sh points the bundled Linux libraries at each other.

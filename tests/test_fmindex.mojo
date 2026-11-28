@@ -48,7 +48,7 @@ def _reads(reference: List[UInt8], count: Int, seed: Int) -> List[List[UInt8]]:
         for i in range(len(read)):
             var x = _next(state) % 1000
             if x < 8:
-                read[i] = UInt8(ord("ACGT"[byte=Int(x % 4)]))
+                read[i] = "ACGT".as_bytes()[Int(x % 4)]
             elif x == 8:
                 read[i] = UInt8(ord("N"))
         if r % 2 == 1:
