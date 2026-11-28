@@ -2,14 +2,8 @@ pair	L	tool	mode	threads	reps	wall_s	user_s	sys_s	max_rss_mb	busy_cpus	load1
 ecoli	-	bwa index	build	1	3	1.75	1.65	0.03	49	0.04	3.74
 ecoli	-	ropebwt3 build	build	1	3	0.77	0.72	0.04	51	1.05	3.60
 ecoli	-	ropebwt3 build	build	10	3	0.54	0.74	0.03	51	0.24	3.39
-ecoli	50	sporos	maxmatch	1	3	0.09	0.07	0.02	59	0.26	3.20
-ecoli	50	sporos	maxmatch	10	3	0.05	0.10	0.06	85	0.95	3.20
 ecoli	50	mummer	maxmatch	1	3	1.97	1.92	0.04	71	1.07	3.20
-ecoli	50	sporos	mum	1	3	0.09	0.07	0.01	59	1.05	2.94
-ecoli	50	sporos	mum	10	3	0.05	0.09	0.06	88	1.10	2.94
 ecoli	50	mummer	mum	1	3	1.71	1.68	0.03	72	1.05	2.94
-ecoli	50	sporos	mumreference	1	3	0.09	0.07	0.01	59	1.14	2.86
-ecoli	50	sporos	mumreference	10	3	0.05	0.10	0.05	85	1.01	2.71
 ecoli	50	mummer	mumreference	1	3	1.69	1.65	0.03	71	1.17	2.71
 ecoli	50	copmem2	maxmatch	1	3	1.65	0.73	0.91	2095	1.05	2.57
 ecoli	50	copmem2 -mf	maxmatch	1	3	0.89	0.42	0.46	1071	1.09	2.53
@@ -19,14 +13,8 @@ ecoli	50	mumemto	mum (both strands)	1	3	13.17	12.92	0.23	348	0.08	2.15
 ecoli	50	bwa fastmap	SMEM (fwd+rc)	1	3	1.29	1.27	0.01	15	1.25	1.99
 ecoli	50	ropebwt3 mem	SMEM (fwd+rc, no pos)	1	3	2.12	2.11	0.01	22	1.01	1.91
 ecoli	50	ropebwt3 mem	SMEM (fwd+rc, no pos)	10	3	2.11	2.10	0.01	22	0.89	1.77
-ecoli	100	sporos	maxmatch	1	3	0.05	0.04	0.01	41	1.07	1.71
-ecoli	100	sporos	maxmatch	10	3	0.03	0.05	0.03	53	1.09	1.65
 ecoli	100	mummer	maxmatch	1	3	1.90	1.87	0.03	72	0.79	1.65
-ecoli	100	sporos	mum	1	3	0.06	0.03	0.02	41	0.65	1.60
-ecoli	100	sporos	mum	10	3	0.03	0.05	0.03	53	1.03	1.60
 ecoli	100	mummer	mum	1	3	1.70	1.66	0.04	72	1.05	1.63
-ecoli	100	sporos	mumreference	1	3	0.05	0.04	0.01	41	0.30	1.66
-ecoli	100	sporos	mumreference	10	3	0.03	0.05	0.03	54	1.07	1.66
 ecoli	100	mummer	mumreference	1	3	1.68	1.64	0.03	72	0.79	1.66
 ecoli	100	copmem2	maxmatch	1	3	1.58	0.68	0.89	2092	1.07	1.64
 ecoli	100	copmem2 -mf	maxmatch	1	3	0.81	0.35	0.46	1068	1.07	1.67
@@ -39,14 +27,8 @@ ecoli	100	ropebwt3 mem	SMEM (fwd+rc, no pos)	10	3	1.65	1.64	0.01	21	0.95	1.31
 chr21	-	bwa index	build	1	3	33.32	32.96	0.22	74	1.07	1.34
 chr21	-	ropebwt3 build	build	1	3	8.33	7.99	0.30	493	0.18	1.43
 chr21	-	ropebwt3 build	build	10	3	6.60	8.08	0.33	493	0.06	1.18
-chr21	50	sporos	maxmatch	1	3	0.72	0.62	0.09	230	0.18	1.21
-chr21	50	sporos	maxmatch	10	3	0.23	0.92	0.23	302	1.07	1.21
 chr21	50	mummer	maxmatch	1	3	17.47	17.07	0.40	610	1.03	2.07
-chr21	50	sporos	mum	1	3	0.73	0.63	0.10	232	0.61	1.66
-chr21	50	sporos	mum	10	3	0.25	0.89	0.28	301	1.09	1.66
 chr21	50	mummer	mum	1	3	14.61	14.21	0.40	610	1.07	1.69
-chr21	50	sporos	mumreference	1	3	0.71	0.62	0.09	231	1.07	1.32
-chr21	50	sporos	mumreference	10	3	0.23	0.94	0.26	301	0.79	1.22
 chr21	50	mummer	mumreference	1	3	14.55	14.14	0.41	610	1.05	1.22
 chr21	50	copmem2	maxmatch	1	3	2.74	1.74	0.98	2203	1.15	1.10
 chr21	50	copmem2 -mf	maxmatch	1	3	1.95	1.41	0.53	1169	0.65	1.16
@@ -56,14 +38,8 @@ chr21	50	mumemto	mum (both strands)	1	1	168.40	165.78	2.41	3130	0.04	1.08
 chr21	50	bwa fastmap	SMEM (fwd+rc)	1	3	11.53	11.42	0.08	101	0.89	1.00
 chr21	50	ropebwt3 mem	SMEM (fwd+rc, no pos)	1	3	25.01	24.92	0.07	130	0.54	1.05
 chr21	50	ropebwt3 mem	SMEM (fwd+rc, no pos)	10	3	24.99	24.90	0.08	130	0.57	1.01
-chr21	100	sporos	maxmatch	1	3	0.38	0.31	0.07	147	0.71	0.96
-chr21	100	sporos	maxmatch	10	3	0.16	0.44	0.17	168	1.13	0.96
 chr21	100	mummer	maxmatch	1	3	16.50	16.12	0.37	610	1.03	0.96
-chr21	100	sporos	mum	1	3	0.39	0.31	0.07	148	1.07	0.99
-chr21	100	sporos	mum	10	3	0.17	0.47	0.17	169	1.09	1.07
 chr21	100	mummer	mum	1	3	14.53	14.15	0.38	610	0.99	1.07
-chr21	100	sporos	mumreference	1	3	0.38	0.31	0.06	148	1.05	1.03
-chr21	100	sporos	mumreference	10	3	0.16	0.50	0.13	169	1.07	1.11
 chr21	100	mummer	mumreference	1	3	14.54	14.14	0.39	610	1.07	1.11
 chr21	100	copmem2	maxmatch	1	3	2.05	1.10	0.93	2158	1.05	1.05
 chr21	100	copmem2 -mf	maxmatch	1	3	1.25	0.76	0.49	1132	1.03	1.12
@@ -76,14 +52,8 @@ chr21	100	ropebwt3 mem	SMEM (fwd+rc, no pos)	10	3	17.84	17.78	0.06	118	0.61	1.13
 chr1	-	bwa index	build	1	1	216.29	214.80	1.06	359	1.11	1.05
 chr1	-	ropebwt3 build	build	1	3	50.50	48.55	1.77	2614	0.08	0.93
 chr1	-	ropebwt3 build	build	10	3	41.00	49.36	1.75	2614	0.06	1.00
-chr1	50	sporos	maxmatch	1	3	19.48	17.29	2.18	2717	0.08	1.39
-chr1	50	sporos	maxmatch	10	3	3.74	19.28	2.54	2382	0.28	2.10
 chr1	50	mummer	maxmatch	1	1	158.85	153.42	5.40	6246	0.18	3.00
-chr1	50	sporos	mum	1	3	20.97	18.57	2.39	3082	0.06	1.85
-chr1	50	sporos	mum	10	3	3.97	22.79	2.76	3561	0.89	1.33
 chr1	50	mummer	mum	1	1	87.54	85.61	1.91	2923	1.07	3.25
-chr1	50	sporos	mumreference	1	3	17.94	15.82	2.11	2717	1.05	1.61
-chr1	50	sporos	mumreference	10	3	3.25	17.96	2.40	3068	1.03	1.28
 chr1	50	mummer	mumreference	1	1	87.62	85.68	1.91	2923	0.85	2.77
 chr1	50	copmem2	maxmatch	1	3	47.04	45.03	1.89	2794	0.40	1.47
 chr1	50	copmem2 -mf	maxmatch	1	3	46.26	44.77	1.38	1758	0.06	1.79
@@ -93,14 +63,8 @@ chr1	50	mumemto	mum (both strands)	1	1	DNF (timeout 300 s)	NA	NA	NA	0.08	1.98
 chr1	50	bwa fastmap	SMEM (fwd+rc)	1	3	52.06	51.62	0.39	596	0.06	0.97
 chr1	50	ropebwt3 mem	SMEM (fwd+rc, no pos)	1	1	183.53	183.07	0.43	771	0.61	1.07
 chr1	50	ropebwt3 mem	SMEM (fwd+rc, no pos)	10	1	183.75	183.30	0.42	771	0.57	1.04
-chr1	100	sporos	maxmatch	1	3	5.40	4.81	0.58	1171	0.26	1.02
-chr1	100	sporos	maxmatch	10	3	1.12	6.06	1.25	1196	0.06	1.17
 chr1	100	mummer	maxmatch	1	1	125.77	123.42	2.32	3123	0.08	1.89
-chr1	100	sporos	mum	1	3	5.52	5.02	0.49	1171	0.08	1.23
-chr1	100	sporos	mum	10	3	1.20	6.53	1.16	1182	1.05	1.25
 chr1	100	mummer	mum	1	1	87.00	85.13	1.85	2923	0.69	2.03
-chr1	100	sporos	mumreference	1	3	5.19	4.68	0.49	1171	0.18	1.35
-chr1	100	sporos	mumreference	10	3	1.10	6.21	1.21	1181	1.03	1.27
 chr1	100	mummer	mumreference	1	1	87.41	85.56	1.83	2923	1.03	2.13
 chr1	100	copmem2	maxmatch	1	3	10.96	9.46	1.35	2723	1.05	1.43
 chr1	100	copmem2 -mf	maxmatch	1	3	10.83	9.84	0.91	1674	0.04	1.38
@@ -110,3 +74,39 @@ chr1	100	mumemto	mum (both strands)	1	1	DNF (timeout 300 s)	NA	NA	NA	0.08	1.56
 chr1	100	bwa fastmap	SMEM (fwd+rc)	1	3	51.47	51.05	0.38	596	0.10	1.12
 chr1	100	ropebwt3 mem	SMEM (fwd+rc, no pos)	1	1	178.54	178.05	0.45	749	0.63	1.09
 chr1	100	ropebwt3 mem	SMEM (fwd+rc, no pos)	10	1	178.49	178.03	0.43	749	0.61	1.07
+ecoli	50	sporos	maxmatch	1	3	0.08	0.06	0.02	60	0.34	0.56
+ecoli	50	sporos	maxmatch	10	3	0.05	0.09	0.06	87	1.13	0.60
+ecoli	50	sporos	mum	1	3	0.08	0.06	0.02	60	1.19	0.60
+ecoli	50	sporos	mum	10	3	0.05	0.10	0.06	86	1.14	0.60
+ecoli	50	sporos	mumreference	1	3	0.08	0.06	0.02	60	1.12	0.60
+ecoli	50	sporos	mumreference	10	3	0.05	0.09	0.06	86	1.22	0.71
+ecoli	100	sporos	maxmatch	1	3	0.05	0.03	0.01	43	1.68	0.71
+ecoli	100	sporos	maxmatch	10	3	0.03	0.04	0.03	55	1.16	0.71
+ecoli	100	sporos	mum	1	3	0.05	0.04	0.01	43	0.41	0.75
+ecoli	100	sporos	mum	10	3	0.03	0.05	0.03	55	1.14	0.75
+ecoli	100	sporos	mumreference	1	3	0.05	0.03	0.01	43	1.18	0.75
+ecoli	100	sporos	mumreference	10	3	0.03	0.05	0.03	55	1.10	0.75
+chr21	50	sporos	maxmatch	1	3	0.63	0.54	0.09	231	1.09	0.93
+chr21	50	sporos	maxmatch	10	3	0.22	0.85	0.25	302	1.23	0.93
+chr21	50	sporos	mum	1	3	0.63	0.55	0.08	234	1.23	1.90
+chr21	50	sporos	mum	10	3	0.23	0.93	0.23	300	1.12	1.83
+chr21	50	sporos	mumreference	1	3	0.62	0.52	0.09	233	1.16	1.83
+chr21	50	sporos	mumreference	10	3	0.22	0.90	0.23	303	1.16	1.92
+chr21	100	sporos	maxmatch	1	3	0.33	0.26	0.06	149	1.19	1.92
+chr21	100	sporos	maxmatch	10	3	0.15	0.48	0.15	169	1.12	1.85
+chr21	100	sporos	mum	1	3	0.34	0.27	0.06	149	1.65	1.85
+chr21	100	sporos	mum	10	3	0.16	0.51	0.14	170	1.11	1.85
+chr21	100	sporos	mumreference	1	3	0.33	0.26	0.07	149	1.20	1.94
+chr21	100	sporos	mumreference	10	3	0.15	0.44	0.16	170	1.10	1.94
+chr1	50	sporos	maxmatch	1	3	18.12	16.18	1.94	2718	1.19	1.87
+chr1	50	sporos	maxmatch	10	3	3.75	20.87	2.93	2383	0.14	2.54
+chr1	50	sporos	mum	1	3	19.25	17.30	1.94	3083	0.16	2.19
+chr1	50	sporos	mum	10	3	4.18	24.59	2.41	3589	1.10	1.69
+chr1	50	sporos	mumreference	1	3	16.92	15.15	1.75	2718	1.21	3.91
+chr1	50	sporos	mumreference	10	3	3.31	18.64	2.13	3080	1.18	2.29
+chr1	100	sporos	maxmatch	1	3	4.85	4.36	0.49	1172	1.10	1.87
+chr1	100	sporos	maxmatch	10	3	1.16	6.18	1.10	1196	1.06	1.93
+chr1	100	sporos	mum	1	3	4.91	4.46	0.44	1172	0.14	2.68
+chr1	100	sporos	mum	10	3	1.22	6.77	1.08	1183	1.09	2.35
+chr1	100	sporos	mumreference	1	3	4.80	4.34	0.45	1172	1.17	2.24
+chr1	100	sporos	mumreference	10	3	1.10	6.13	1.06	1182	1.10	2.35

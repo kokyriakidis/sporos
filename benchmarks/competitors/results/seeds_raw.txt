@@ -1,49 +1,3 @@
-## sporos (lanes=8) random100M: /home/kokyriakidis/sporos-bench/bin/bench_seeds_8 100000000
-fwd k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=1.34624956
-fwd-ascii k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=1.52041657
-can k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.43339069
-can-ascii k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.70427719
-closed-fwd k=15 w=10 n=100000000 out=20013712 density=0.20013712 ns/bp=1.54986793
-closed-can k=15 w=10 n=100000000 out=19996589 density=0.19996589 ns/bp=1.52120546
-fwd k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=1.33827159
-fwd-ascii k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=1.51137985
-can k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=1.43838966
-can-ascii k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=1.71020962
-closed-fwd k=21 w=11 n=100000000 out=18167763 density=0.18167763 ns/bp=1.53303848
-closed-can k=21 w=11 n=100000000 out=18185279 density=0.18185279 ns/bp=1.49846105
-fwd k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=1.24304991
-fwd-ascii k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=1.39918649
-can k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=1.32639798
-can-ascii k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=1.59636902
-closed-fwd k=31 w=19 n=100000000 out=10525680 density=0.1052568 ns/bp=1.41633186
-closed-can k=31 w=19 n=100000000 out=10528047 density=0.10528047 ns/bp=1.38668859
-open-fwd k=16 w=5 n=100000000 out=20009243 density=0.20009243 ns/bp=1.3763551
-open-can k=16 w=5 n=100000000 out=19998425 density=0.19998425 ns/bp=1.48517185
-open-set-fwd k=16 w=5 n=100000000 out=40014518 density=0.40014518 ns/bp=2.03419583
-open-set-can k=16 w=5 n=100000000 out=40000098 density=0.40000098 ns/bp=1.9879694
-## sporos (lanes=16) random100M: /home/kokyriakidis/sporos-bench/bin/bench_seeds_16 100000000
-fwd k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=0.958118
-fwd-ascii k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=1.08566469
-can k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.02854158
-can-ascii k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.24284731
-closed-fwd k=15 w=10 n=100000000 out=20013712 density=0.20013712 ns/bp=1.17762738
-closed-can k=15 w=10 n=100000000 out=19996589 density=0.19996589 ns/bp=1.17710043
-fwd k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=0.94376335
-fwd-ascii k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=1.13438058
-can k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=1.02036916
-can-ascii k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=1.15895133
-closed-fwd k=21 w=11 n=100000000 out=18167763 density=0.18167763 ns/bp=1.15517626
-closed-can k=21 w=11 n=100000000 out=18185279 density=0.18185279 ns/bp=1.14895048
-fwd k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=0.84190349
-fwd-ascii k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=0.95777018
-can k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=0.92400184
-can-ascii k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=1.04643498
-closed-fwd k=31 w=19 n=100000000 out=10525680 density=0.1052568 ns/bp=0.99962639
-closed-can k=31 w=19 n=100000000 out=10528047 density=0.10528047 ns/bp=1.0121252
-open-fwd k=16 w=5 n=100000000 out=20009243 density=0.20009243 ns/bp=1.06297934
-open-can k=16 w=5 n=100000000 out=19998425 density=0.19998425 ns/bp=1.12117724
-open-set-fwd k=16 w=5 n=100000000 out=40014518 density=0.40014518 ns/bp=1.55319715
-open-set-can k=16 w=5 n=100000000 out=40000098 density=0.40000098 ns/bp=1.62325287
 ## simd-minimizers random100M: /home/kokyriakidis/sporos-bench/mybench/smbench/target/release/smbench random 1
 random100M fwd         k=21 w=11 T=1 n=  100000000 out=  16664905 density=0.1666 time=0.1863s  1.863 ns/bp  0.537 Gbp/s
 random100M can         k=21 w=11 T=1 n=  100000000 out=  16668853 density=0.1667 time=0.2155s  2.155 ns/bp  0.464 Gbp/s
@@ -59,26 +13,6 @@ random100M open-can    k=15 w= 5 T=1 n=  100000000 out=  19998163 density=0.2000
 mm_sketch random k=21 w=11 T=1 n=100000000 out=16670730 time=1.8303s 18.303 ns/bp 0.055 Gbp/s
 k=31 > 28 unsupported by mm_sketch; using k=28 w=19
 mm_sketch random k=28 w=19 T=1 n=100000000 out=10030490 time=1.5933s 15.933 ns/bp 0.063 Gbp/s
-## sporos (lanes=8) chm13_chr1: /home/kokyriakidis/sporos-bench/bin/bench_seeds_fasta_8 /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 1
-sporos encode n=248387328 ns/bp=0.6361893268564812
-sporos fwd k=21 w=11 T=1 lanes=8 n=248387328 out=41368402 ns/bp=1.3361897069080755
-sporos can k=21 w=11 T=1 lanes=8 n=248387328 out=41453902 ns/bp=1.4356494386058214
-sporos closed-fwd k=21 w=11 T=1 lanes=8 n=248387328 out=45134333 ns/bp=1.397895974789825
-sporos closed-can k=21 w=11 T=1 lanes=8 n=248387328 out=45218835 ns/bp=1.5133017212536704
-sporos fwd k=31 w=19 T=1 lanes=8 n=248387328 out=24839288 ns/bp=1.228328250304299
-sporos can k=31 w=19 T=1 lanes=8 n=248387328 out=24759667 ns/bp=1.3303678801198746
-sporos closed-fwd k=31 w=19 T=1 lanes=8 n=248387328 out=26176468 ns/bp=1.2670978529146222
-sporos closed-can k=31 w=19 T=1 lanes=8 n=248387328 out=26088053 ns/bp=1.3874813372121786
-## sporos (lanes=16) chm13_chr1: /home/kokyriakidis/sporos-bench/bin/bench_seeds_fasta_16 /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 1
-sporos encode n=248387328 ns/bp=0.6350407457179136
-sporos fwd k=21 w=11 T=1 lanes=16 n=248387328 out=41368402 ns/bp=0.9515258644756628
-sporos can k=21 w=11 T=1 lanes=16 n=248387328 out=41453902 ns/bp=1.1067996633064952
-sporos closed-fwd k=21 w=11 T=1 lanes=16 n=248387328 out=45134333 ns/bp=1.0965093517170086
-sporos closed-can k=21 w=11 T=1 lanes=16 n=248387328 out=45218835 ns/bp=1.1407728094727925
-sporos fwd k=31 w=19 T=1 lanes=16 n=248387328 out=24839288 ns/bp=0.8473593024842233
-sporos can k=31 w=19 T=1 lanes=16 n=248387328 out=24759667 ns/bp=1.0022475542713676
-sporos closed-fwd k=31 w=19 T=1 lanes=16 n=248387328 out=26176468 ns/bp=0.9474555199530952
-sporos closed-can k=31 w=19 T=1 lanes=16 n=248387328 out=26088053 ns/bp=1.001909618352189
 ## simd-minimizers chm13_chr1: /home/kokyriakidis/sporos-bench/mybench/smbench/target/release/smbench /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 1
 pack 248387328 bp ascii->2bit: 0.054s (0.216 ns/bp)
 chm13chr1  fwd         k=21 w=11 T=1 n=  248387328 out=  41458223 density=0.1669 time=0.4556s  1.834 ns/bp  0.545 Gbp/s
@@ -95,16 +29,6 @@ chm13chr1  open-can    k=15 w= 5 T=1 n=  248387328 out=  49706168 density=0.2001
 mm_sketch /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa k=21 w=11 T=1 n=248387328 out=41544699 time=4.2501s 17.111 ns/bp 0.058 Gbp/s
 k=31 > 28 unsupported by mm_sketch; using k=28 w=19
 mm_sketch /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa k=28 w=19 T=1 n=248387328 out=24968422 time=3.7969s 15.286 ns/bp 0.065 Gbp/s
-## sporos (lanes=16) chm13_chr1: /home/kokyriakidis/sporos-bench/bin/bench_seeds_fasta_16 /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 10
-sporos encode n=248387328 ns/bp=0.6310220060823715
-sporos fwd k=21 w=11 T=10 lanes=16 n=248387328 out=41368402 ns/bp=0.226556638187275
-sporos can k=21 w=11 T=10 lanes=16 n=248387328 out=41453902 ns/bp=0.18184234020183188
-sporos closed-fwd k=21 w=11 T=10 lanes=16 n=248387328 out=45134333 ns/bp=0.15334535504162272
-sporos closed-can k=21 w=11 T=10 lanes=16 n=248387328 out=45218835 ns/bp=0.16872541903586966
-sporos fwd k=31 w=19 T=10 lanes=16 n=248387328 out=24839288 ns/bp=0.12009145249148942
-sporos can k=31 w=19 T=10 lanes=16 n=248387328 out=24759667 ns/bp=0.13689669386032446
-sporos closed-fwd k=31 w=19 T=10 lanes=16 n=248387328 out=26176468 ns/bp=0.12363693126889308
-sporos closed-can k=31 w=19 T=10 lanes=16 n=248387328 out=26088053 ns/bp=0.14344062270358654
 ## simd-minimizers chm13_chr1: /home/kokyriakidis/sporos-bench/mybench/smbench/target/release/smbench /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 10
 pack 248387328 bp ascii->2bit: 0.054s (0.219 ns/bp)
 chm13chr1  fwd         k=21 w=11 T=10 n=  248387328 out=  41458258 density=0.1669 time=0.0516s  0.208 ns/bp  4.813 Gbp/s
@@ -121,3 +45,79 @@ chm13chr1  open-can    k=15 w= 5 T=10 n=  248387328 out=  49706168 density=0.200
 mm_sketch /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa k=21 w=11 T=10 n=248387328 out=41544704 time=0.4909s 1.976 ns/bp 0.506 Gbp/s
 k=31 > 28 unsupported by mm_sketch; using k=28 w=19
 mm_sketch /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa k=28 w=19 T=10 n=248387328 out=24968427 time=0.4757s 1.915 ns/bp 0.522 Gbp/s
+## sporos (lanes=8) random100M: /home/kokyriakidis/sporos-bench/bin/bench_seeds_8 100000000
+fwd k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=1.1480668
+fwd-ascii k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=1.19657859
+can k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.23322272
+can-ascii k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.2933531
+closed-fwd k=15 w=10 n=100000000 out=20013712 density=0.20013712 ns/bp=1.22350696
+closed-can k=15 w=10 n=100000000 out=19996589 density=0.19996589 ns/bp=1.32093774
+fwd k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=1.13076107
+fwd-ascii k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=1.18901401
+can k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=1.23319879
+can-ascii k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=1.2860155
+closed-fwd k=21 w=11 n=100000000 out=18167763 density=0.18167763 ns/bp=1.2120258
+closed-can k=21 w=11 n=100000000 out=18185279 density=0.18185279 ns/bp=1.29582743
+fwd k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=1.03546576
+fwd-ascii k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=1.09097691
+can k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=1.13814803
+can-ascii k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=1.19232717
+closed-fwd k=31 w=19 n=100000000 out=10525680 density=0.1052568 ns/bp=1.12066948
+closed-can k=31 w=19 n=100000000 out=10528047 density=0.10528047 ns/bp=1.19258711
+open-fwd k=16 w=5 n=100000000 out=20009243 density=0.20009243 ns/bp=1.19671335
+open-can k=16 w=5 n=100000000 out=19998425 density=0.19998425 ns/bp=1.28415027
+open-set-fwd k=16 w=5 n=100000000 out=40014518 density=0.40014518 ns/bp=1.66063514
+open-set-can k=16 w=5 n=100000000 out=40000098 density=0.40000098 ns/bp=1.73775146
+## sporos (lanes=16) random100M: /home/kokyriakidis/sporos-bench/bin/bench_seeds_16 100000000
+fwd k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=0.92496689
+fwd-ascii k=15 w=10 n=100000000 out=18195559 density=0.18195559 ns/bp=0.87451038
+can k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=0.976653
+can-ascii k=15 w=10 n=100000000 out=18178795 density=0.18178795 ns/bp=1.07893372
+closed-fwd k=15 w=10 n=100000000 out=20013712 density=0.20013712 ns/bp=0.96469174
+closed-can k=15 w=10 n=100000000 out=19996589 density=0.19996589 ns/bp=1.00620147
+fwd k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=0.90956046
+fwd-ascii k=21 w=11 n=100000000 out=16654757 density=0.16654757 ns/bp=0.92652725
+can k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=0.9644038
+can-ascii k=21 w=11 n=100000000 out=16670247 density=0.16670247 ns/bp=0.98975842
+closed-fwd k=21 w=11 n=100000000 out=18167763 density=0.18167763 ns/bp=0.94486357
+closed-can k=21 w=11 n=100000000 out=18185279 density=0.18185279 ns/bp=0.98391244
+fwd k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=0.80174677
+fwd-ascii k=31 w=19 n=100000000 out=9998705 density=0.09998705 ns/bp=0.76457249
+can k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=0.86857017
+can-ascii k=31 w=19 n=100000000 out=10000663 density=0.10000663 ns/bp=0.890395
+closed-fwd k=31 w=19 n=100000000 out=10525680 density=0.1052568 ns/bp=0.80728296
+closed-can k=31 w=19 n=100000000 out=10528047 density=0.10528047 ns/bp=0.85814215
+open-fwd k=16 w=5 n=100000000 out=20009243 density=0.20009243 ns/bp=0.9904429
+open-can k=16 w=5 n=100000000 out=19998425 density=0.19998425 ns/bp=0.96963317
+open-set-fwd k=16 w=5 n=100000000 out=40014518 density=0.40014518 ns/bp=1.40354677
+open-set-can k=16 w=5 n=100000000 out=40000098 density=0.40000098 ns/bp=1.41899202
+## sporos (lanes=8) chm13_chr1: /home/kokyriakidis/sporos-bench/bin/bench_seeds_fasta_8 /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 1
+sporos encode n=248387328 ns/bp=0.491484565589433
+sporos fwd k=21 w=11 T=1 lanes=8 n=248387328 out=41368402 ns/bp=1.1374875573362584
+sporos can k=21 w=11 T=1 lanes=8 n=248387328 out=41453902 ns/bp=1.4374883327381338
+sporos closed-fwd k=21 w=11 T=1 lanes=8 n=248387328 out=45134333 ns/bp=1.1992677057985826
+sporos closed-can k=21 w=11 T=1 lanes=8 n=248387328 out=45218835 ns/bp=1.3095029227900064
+sporos fwd k=31 w=19 T=1 lanes=8 n=248387328 out=24839288 ns/bp=1.0425284417085883
+sporos can k=31 w=19 T=1 lanes=8 n=248387328 out=24759667 ns/bp=1.3442883487196255
+sporos closed-fwd k=31 w=19 T=1 lanes=8 n=248387328 out=26176468 ns/bp=1.0811425814766202
+sporos closed-can k=31 w=19 T=1 lanes=8 n=248387328 out=26088053 ns/bp=1.212872111575676
+## sporos (lanes=16) chm13_chr1: /home/kokyriakidis/sporos-bench/bin/bench_seeds_fasta_16 /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 1
+sporos encode n=248387328 ns/bp=0.5015640491933631
+sporos fwd k=21 w=11 T=1 lanes=16 n=248387328 out=41368402 ns/bp=0.8274892711112863
+sporos can k=21 w=11 T=1 lanes=16 n=248387328 out=41453902 ns/bp=0.9625324726710696
+sporos closed-fwd k=21 w=11 T=1 lanes=16 n=248387328 out=45134333 ns/bp=0.9447440853343372
+sporos closed-can k=21 w=11 T=1 lanes=16 n=248387328 out=45218835 ns/bp=0.9994561276491528
+sporos fwd k=31 w=19 T=1 lanes=16 n=248387328 out=24839288 ns/bp=0.7342554125788575
+sporos can k=31 w=19 T=1 lanes=16 n=248387328 out=24759667 ns/bp=0.8687524590626459
+sporos closed-fwd k=31 w=19 T=1 lanes=16 n=248387328 out=26176468 ns/bp=0.810031053597066
+sporos closed-can k=31 w=19 T=1 lanes=16 n=248387328 out=26088053 ns/bp=0.8793461879021461
+## sporos (lanes=16) chm13_chr1: /home/kokyriakidis/sporos-bench/bin/bench_seeds_fasta_16 /home/kokyriakidis/sporos-bench/data/chm13_chr1.fa 10
+sporos encode n=248387328 ns/bp=0.4853944320380144
+sporos fwd k=21 w=11 T=10 lanes=16 n=248387328 out=41368402 ns/bp=0.15885611926225157
+sporos can k=21 w=11 T=10 lanes=16 n=248387328 out=41453902 ns/bp=0.16151169756937037
+sporos closed-fwd k=21 w=11 T=10 lanes=16 n=248387328 out=45134333 ns/bp=0.16888816083242378
+sporos closed-can k=21 w=11 T=10 lanes=16 n=248387328 out=45218835 ns/bp=0.1669888570160874
+sporos fwd k=31 w=19 T=10 lanes=16 n=248387328 out=24839288 ns/bp=0.11228696417234296
+sporos can k=31 w=19 T=10 lanes=16 n=248387328 out=24759667 ns/bp=0.1358221664190534
+sporos closed-fwd k=31 w=19 T=10 lanes=16 n=248387328 out=26176468 ns/bp=0.12457939883309989
+sporos closed-can k=31 w=19 T=10 lanes=16 n=248387328 out=26088053 ns/bp=0.14068464474967096

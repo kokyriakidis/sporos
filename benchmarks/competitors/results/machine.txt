@@ -40,3 +40,59 @@ mem: 91 GB
 kernel: 7.0.0-38-generic
 date: 2026-10-21T19:07:51-07:00
 uptime:  19:07:51 up 17 days, 10:13,  4 users,  load average: 1.75, 1.56, 1.37
+== run_seeds.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:11:26-08:00
+uptime:  05:11:26 up 3 days,  3:52,  6 users,  load average: 3.32, 1.20, 0.51
+== run_lookups.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:12:57-08:00
+uptime:  05:12:57 up 3 days,  3:54,  6 users,  load average: 2.82, 1.52, 0.69
+== run_capped.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:16:43-08:00
+uptime:  05:16:43 up 3 days,  3:58,  6 users,  load average: 1.37, 1.47, 0.87
+== run_smems.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:17:23-08:00
+uptime:  05:17:23 up 3 days,  3:58,  6 users,  load average: 1.63, 1.52, 0.91
+== run_mems.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:21:34-08:00
+uptime:  05:21:34 up 3 days,  4:02,  6 users,  load average: 9.34, 4.41, 2.13
+== run_seeds.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:33:54-08:00
+uptime:  05:33:54 up 3 days,  4:15,  6 users,  load average: 4.74, 4.15, 3.03
+== run_smems.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:36:41-08:00
+uptime:  05:36:41 up 3 days,  4:17,  6 users,  load average: 2.75, 3.32, 2.87
+== run_mems.sh
+host: XAROS
+cpu: Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz (10 threads)
+mem: 91 GB
+kernel: 7.0.0-44-generic
+date: 2026-11-28T05:43:41-08:00
+uptime:  05:43:41 up 3 days,  4:24,  6 users,  load average: 0.56, 1.89, 2.43

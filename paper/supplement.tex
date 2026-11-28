@@ -75,14 +75,14 @@ Commands, with \texttt{R} and \texttt{Q} the reference and query FASTA files, \t
 \toprule
 Scheme & k, w & sporos (16 lanes) & sporos (8 lanes) & simd-minimizers & mm\_sketch \\
 \midrule
-Minimizers, forward & 21, 11 & \textbf{0.944} & 1.34 & 1.86 & -- \\
-Minimizers, canonical & 21, 11 & \textbf{1.02} & 1.44 & 2.15 & 18.3 \\
-Closed syncmers, forward & 21, 11 & \textbf{1.16} & 1.53 & 2.06 & -- \\
-Closed syncmers, canonical & 21, 11 & \textbf{1.15} & 1.50 & 2.58 & -- \\
-Minimizers, forward & 31, 19 & \textbf{0.842} & 1.24 & 1.79 & -- \\
-Minimizers, canonical & 31, 19 & \textbf{0.924} & 1.33 & 1.91 & 15.9 \\
-Closed syncmers, forward & 31, 19 & \textbf{1.00} & 1.42 & 1.96 & -- \\
-Closed syncmers, canonical & 31, 19 & \textbf{1.01} & 1.39 & 2.35 & -- \\
+Minimizers, forward & 21, 11 & \textbf{0.910} & 1.13 & 1.86 & -- \\
+Minimizers, canonical & 21, 11 & \textbf{0.964} & 1.23 & 2.15 & 18.3 \\
+Closed syncmers, forward & 21, 11 & \textbf{0.945} & 1.21 & 2.06 & -- \\
+Closed syncmers, canonical & 21, 11 & \textbf{0.984} & 1.30 & 2.58 & -- \\
+Minimizers, forward & 31, 19 & \textbf{0.802} & 1.04 & 1.79 & -- \\
+Minimizers, canonical & 31, 19 & \textbf{0.869} & 1.14 & 1.91 & 15.9 \\
+Closed syncmers, forward & 31, 19 & \textbf{0.807} & 1.12 & 1.96 & -- \\
+Closed syncmers, canonical & 31, 19 & \textbf{0.858} & 1.19 & 2.35 & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -100,9 +100,9 @@ Tables S3 to S5 complement main Table 3 with MEMs and MUMs of at least 100~bp, r
  & \multicolumn{5}{c}{MEMs (\texttt{-maxmatch})} & \multicolumn{3}{c}{MUMs (\texttt{-mum})} \\ \cmidrule(lr){2-6}\cmidrule(lr){7-9}
 Pair & sporos, 1 thr. & sporos, 10 thr. & copMEM2, 1 thr. & copMEM2, 10 thr. & MUMmer4 & sporos, 1 thr. & sporos, 10 thr. & MUMmer4 \\
 \midrule
-E. coli (4.6 / 5.5~Mbp) & \textbf{0.05} & \textbf{0.03} & 0.81 & 0.81 & 1.90 & \textbf{0.06} & 0.03 & 1.70 \\
-Human / chimpanzee chr21 (47 / 33~Mbp) & \textbf{0.38} & \textbf{0.16} & 1.25 & 1.26 & 16.5 & \textbf{0.39} & 0.17 & 14.5 \\
-hg38 / CHM13 chr1 (249 / 248~Mbp) & \textbf{5.40} & \textbf{1.12} & 10.8 & 10.8 & 126 & \textbf{5.52} & 1.20 & 87.0 \\
+E. coli (4.6 / 5.5~Mbp) & \textbf{0.05} & \textbf{0.03} & 0.81 & 0.81 & 1.90 & \textbf{0.05} & 0.03 & 1.70 \\
+Human / chimpanzee chr21 (47 / 33~Mbp) & \textbf{0.33} & \textbf{0.15} & 1.25 & 1.26 & 16.5 & \textbf{0.34} & 0.16 & 14.5 \\
+hg38 / CHM13 chr1 (249 / 248~Mbp) & \textbf{4.85} & \textbf{1.16} & 10.8 & 10.8 & 126 & \textbf{4.91} & 1.22 & 87.0 \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -115,12 +115,12 @@ hg38 / CHM13 chr1 (249 / 248~Mbp) & \textbf{5.40} & \textbf{1.12} & 10.8 & 10.8 
 \toprule
 Pair & sporos, 1 thr. & sporos, 10 thr. & MUMmer4 & Speedup \\
 \midrule
-E. coli, L = 50 & 0.09 & 0.05 & 1.69 & 19 \\
+E. coli, L = 50 & 0.08 & 0.05 & 1.69 & 21 \\
 E. coli, L = 100 & 0.05 & 0.03 & 1.68 & 34 \\
-chr21, L = 50 & 0.71 & 0.23 & 14.6 & 20 \\
-chr21, L = 100 & 0.38 & 0.16 & 14.5 & 38 \\
-chr1, L = 50 & 17.9 & 3.25 & 87.6 & 4.9 \\
-chr1, L = 100 & 5.19 & 1.10 & 87.4 & 17 \\
+chr21, L = 50 & 0.62 & 0.22 & 14.6 & 23 \\
+chr21, L = 100 & 0.33 & 0.15 & 14.5 & 44 \\
+chr1, L = 50 & 16.9 & 3.31 & 87.6 & 5.2 \\
+chr1, L = 100 & 4.80 & 1.10 & 87.4 & 18 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -133,12 +133,12 @@ chr1, L = 100 & 5.19 & 1.10 & 87.4 & 17 \\
 \toprule
 Pair & sporos MEMs & copMEM2 & copMEM2 -mf & MUMmer4 MEMs & sporos MUMs & MUMmer4 MUMs \\
 \midrule
-E. coli, L = 50 & 59 & 2{,}095 & 1{,}071 & 71 & 59 & 72 \\
-E. coli, L = 100 & 41 & 2{,}092 & 1{,}068 & 72 & 41 & 72 \\
-chr21, L = 50 & 230 & 2{,}203 & 1{,}169 & 610 & 232 & 610 \\
-chr21, L = 100 & 147 & 2{,}158 & 1{,}132 & 610 & 148 & 610 \\
-chr1, L = 50 & 2{,}717 & 2{,}794 & 1{,}758 & 6{,}246 & 3{,}082 & 2{,}923 \\
-chr1, L = 100 & 1{,}171 & 2{,}723 & 1{,}674 & 3{,}123 & 1{,}171 & 2{,}923 \\
+E. coli, L = 50 & 60 & 2{,}095 & 1{,}071 & 71 & 60 & 72 \\
+E. coli, L = 100 & 43 & 2{,}092 & 1{,}068 & 72 & 43 & 72 \\
+chr21, L = 50 & 231 & 2{,}203 & 1{,}169 & 610 & 234 & 610 \\
+chr21, L = 100 & 149 & 2{,}158 & 1{,}132 & 610 & 149 & 610 \\
+chr1, L = 50 & 2{,}718 & 2{,}794 & 1{,}758 & 6{,}246 & 3{,}083 & 2{,}923 \\
+chr1, L = 100 & 1{,}172 & 2{,}723 & 1{,}674 & 3{,}123 & 1{,}172 & 2{,}923 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -153,7 +153,7 @@ chr1, L = 100 & 1{,}171 & 2{,}723 & 1{,}674 & 3{,}123 & 1{,}171 & 2{,}923 \\
 \toprule
 Tool & 1 thread & 10 threads & Peak MB \\
 \midrule
-sporos & 4.57 & 2.10 & 595 \\
+sporos & 4.32 & 2.39 & 596 \\
 minibwa & 5.28 & 3.81 & 527 \\
 ropebwt3 & 8.32 & 6.59 & 493 \\
 BWA & 33.4 & -- & 74 \\

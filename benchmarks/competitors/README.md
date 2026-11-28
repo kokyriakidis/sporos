@@ -84,20 +84,19 @@ CHM13 chr1 is also the input for the seed benchmarks.
   because hash functions differ.
 - **CLI**: `sporos minimizers -k 21 -w 11 -t T chm13_chr1.fa > /dev/null`, end to end.
 
-## Results (xaros, 2026-10-21)
+## Results (xaros: sporos 2026-11-28, other tools 2026-10-21)
 
-**Machine**: Intel Core i9-7900X (10 cores, SMT off so 10 hardware threads, AVX-512), 91 GB RAM, Ubuntu, kernel 7.0.0-38,
-gcc 15.2.0. Shared desktop box: it idles at about 0.5-1 busy CPU, and at 11:46 and 12:25 a separate
-`mojo build` (~1.7 CPUs) ran alongside a single-threaded measurement (chr1 L=50 `sporos -maxmatch -t 1`,
-chr1 L=50 `bwa fastmap`). 1-minute load average when the scripts started: 0.96 (`run_seeds.sh`, 11:10) and
-1.73 (`run_mems.sh`, 11:13, right after the seed runs); per-row values are in the TSVs. Total runtime:
-`run_seeds.sh` 3.5 min, `run_mems.sh` 1 h 42 min.
+**Machine**: Intel Core i9-7900X (10 cores, SMT off so 10 hardware threads, AVX-512), 91 GB RAM, Ubuntu, gcc 15.2.0.
+The sporos rows are a `SPOROS_ONLY=1` run on 2026-11-28 (kernel 7.0.0-44) after the move to Mojo 1.3; every other
+tool's rows are from the full run of 2026-10-21 (kernel 7.0.0-38). Shared desktop box: it idles at about 0.5-1 busy
+CPU; each row's busy CPUs and load are in the TSVs. `run_seeds.sh`, `run_smems.sh` and `run_mems.sh` were run a second
+time on the quiet machine because a few multi-threaded rows of the first pass ran alongside other work.
 
 **Versions** ([`results/versions.tsv`](results/versions.tsv)):
 
 | tool | version |
 |---|---|
-| sporos | `4db0ae6` plus uncommitted `cli/sporos_cli.mojo` edits (`-dirty`), Mojo 1.2.0.dev2026102005 |
+| sporos | `ed888c5`, Mojo 1.3.0.dev2026112705 |
 | MUMmer | 4.0.1 (bioconda `mummer4`) |
 | copMEM2 | git `8040165`, g++ -O3 -march=native -funroll-loops |
 | mumemto | 1.4.2 (bioconda) |
@@ -112,40 +111,40 @@ chr1 L=50 `bwa fastmap`). 1-minute load average when the scripts started: 0.96 (
   chr1 L=50), `-t 10` equals `-t 1` everywhere, and sporos `-maxmatch` equals copMEM2 (default and `-mf`,
   1 and 10 threads) in all 24 comparisons: 60/60 PASS. mumemto's forward-strand MUMs are a near-subset of
   MUMmer `-mum` (it also requires uniqueness against the reverse strands): 21887 of 21942 on ecoli L=50.
-- **MEMs vs MUMmer**: 18.7-43x faster single-threaded on ecoli/chr21, 4.0x (`-mum` L=50) to 22.9x
-  (`-maxmatch` L=100) on chr1; sporos' 10 threads add another 1.7-5.3x (MUMmer has no working threads).
-- **MEMs vs copMEM2** (the strongest competitor): single-threaded 2.7-5.5x on chr21, 9.9-32x on ecoli
-  (copMEM2 spends 0.5-1 s of system time on its fixed 1-2 GB tables), and 2.0-2.3x on chr1. copMEM2's
+- **MEMs vs MUMmer**: 21-50x faster single-threaded on ecoli/chr21, 4.5x (`-mum` L=50) to 25.9x
+  (`-maxmatch` L=100) on chr1; sporos' 10 threads add another 1.6-5.1x (MUMmer has no working threads).
+- **MEMs vs copMEM2** (the strongest competitor): single-threaded 3.1-6.2x on chr21, 11-32x on ecoli
+  (copMEM2 spends 0.5-1 s of system time on its fixed 1-2 GB tables), and 2.2-2.6x on chr1. copMEM2's
   `-t 10` gives no speedup on any pair (each query is a single record), so at 10 threads sporos leads
-  9.6-12.3x on chr1.
-- **Minimizers/syncmers** (re-run 2026-10-21): one thread, sporos (16 lanes) is 1.7-2.3x faster than
-  simd-minimizers on random and chr1 input, and 8 lanes (AVX2 width) 1.3-1.7x faster on chr1; with 10
-  threads sporos leads 1.04-1.47x. `mm_sketch` is 15-18x slower than sporos.
+  9.3-12.4x on chr1.
+- **Minimizers/syncmers**: one thread, sporos (16 lanes) is 2.0-2.7x faster than simd-minimizers on random
+  and chr1 input, and 8 lanes (AVX2 width) 1.4-1.9x faster on chr1; with 10 threads sporos leads 1.15-1.59x.
+  `mm_sketch` is about 18x slower than sporos on one thread.
 
 ### Where competitors win or sporos is weak
 
-- **Multi-threaded seeds: the closest race.** On chr1 with 10 threads sporos leads by only 4% on forward
-  (w=11) minimizers (0.182 vs 0.188 ns/bp), 1.2-1.5x elsewhere. sporos scales 5.8-7.5x from 1 to 10
-  threads, simd-minimizers 9.5-10.4x. (Its harness keeps each thread's positions in a private vector and
+- **Multi-threaded seeds: the closest race.** On chr1 with 10 threads sporos leads by 1.15x on closed
+  (w=11) syncmers (0.169 vs 0.194 ns/bp), 1.3-1.6x elsewhere; these runs last about 40 ms and vary by
+  about 15% from run to run. sporos scales 5.2-6.5x from 1 to 10 threads, simd-minimizers 8.8-10.5x. (Its harness keeps each thread's positions in a private vector and
   only counts them; sporos returns one merged, ordered position list.) Until 2026-10-21 simd-minimizers
   won here; the ordered-output chain changed that.
 - **`-mum` against MUMmer on repeat-dense input: the smallest margin.** On chr1 L=50, where 65.6 M MEMs
-  filter down to 232,880 MUMs, sporos `-mum` takes 21.6 s single-threaded against MUMmer's 87.1 s (4.0x;
-  MUMmer's `-mum` skips the work of finding every MEM), 4.1 s with 10 threads.
-- **Memory on chr1 at L=50**: sporos peaks at 3.1-3.6 GB (MUMmer 6.2 GB, copMEM2 2.8 GB, `-mf` 1.8 GB).
+  filter down to 232,880 MUMs, sporos `-mum` takes 19.3 s single-threaded against MUMmer's 87.5 s (4.5x;
+  MUMmer's `-mum` skips the work of finding every MEM), 4.2 s with 10 threads.
+- **Memory on chr1 at L=50**: sporos peaks at 2.4-3.6 GB (MUMmer 6.2 GB, copMEM2 2.8 GB, `-mf` 1.8 GB).
   At L=100 it needs 1.2 GB, less than copMEM2 `-mf` (1.7 GB); on ecoli/chr21 it uses less than MUMmer and
   far less than copMEM2.
-- **Threads on small inputs**: sporos `-t 10` gains 3.1x on chr21 at L=50 (0.72 vs 0.23 s) and 1.7-1.8x
+- **Threads on small inputs**: sporos `-t 10` gains 2.9x on chr21 at L=50 (0.63 vs 0.22 s) and 1.6-1.7x
   on E. coli; input reading and other fixed costs dominate at that size.
 - Other notes: MUMmer 4.0.1's `-threads` needs `-k > 1`, which aborts; mumemto takes 13 s on E. coli,
-  166-168 s on chr21 and did not finish chr1 within 300 s (DNF; killed); `ropebwt3 mem -t 10` and copMEM2
-  `-t 10` do not speed up a single query record; `bwa fastmap` (SMEMs) is 2.6x slower than sporos
+  165-168 s on chr21 and did not finish chr1 within 300 s (DNF; killed); `ropebwt3 mem -t 10` and copMEM2
+  `-t 10` do not speed up a single query record; `bwa fastmap` (SMEMs) is 2.9x slower than sporos
   `-maxmatch -t 1` on chr1 L=50 and needs a 216 s index build first (sporos's own SMEMs of reads come
   from its FM-index; see the main README).
 
 The `sporos -t 10` vs `-t 1` ratios and all ratios in the tables compare at equal thread counts.
 
-### Seed-index lookups (2026-10-21)
+### Seed-index lookups
 
 hg38 chr21 index, 1 M simulated 150 bp reads, one thread, reads in memory, best of 3; harnesses in
 [`harness/lookup`](harness/lookup/). sporos and minimap2 index the same (w, k)-minimizers (different
@@ -154,15 +153,15 @@ with its defaults for 150 bp reads and its own frequency cutoff.
 
 | | Mbp/s | hits per read | index build (1 / 8 threads) |
 |---|---|---|---|
-| sporos `lookup_batch`, k=19 w=12 | **136** | 27.7 | 0.34 / 0.07 s |
-| sporos `lookup` (one read per call), k=19 w=12 | 47 | 27.7 | |
-| minimap2 `mm_sketch` + `mm_idx_get`, k=19 w=12 | 34.5 | 27.6 | 1.63 / 1.22 s |
-| sporos `lookup_batch`, k=21 w=11 | **130** | 29.0 | 0.39 / 0.07 s |
-| minimap2, k=21 w=11 | 32.1 | 29.2 | 1.68 / 1.25 s |
-| strobealign `find_hits` (one hit per seed) | 14.5 | 51.0 | 1.78 / 1.34 s |
+| sporos `lookup_batch`, k=19 w=12 | **151** | 27.7 | 0.29 / 0.06 s |
+| sporos `lookup` (one read per call), k=19 w=12 | 52 | 27.7 | |
+| minimap2 `mm_sketch` + `mm_idx_get`, k=19 w=12 | 34.6 | 27.6 | 1.64 / 1.22 s |
+| sporos `lookup_batch`, k=21 w=11 | **143** | 29.0 | 0.31 / 0.06 s |
+| minimap2, k=21 w=11 | 32.6 | 29.2 | 1.66 / 1.25 s |
+| strobealign `find_hits` (one hit per seed) | 14.7 | 51.0 | 1.78 / 1.33 s |
 | strobealign `find_hits` + every position | 13.1 | 97.2 | |
 
-- sporos `lookup_batch` on 8 threads: 570 Mbp/s.
+- sporos `lookup_batch` on 8 threads: 608 Mbp/s.
 - strobealign does more per seed (both orientations, partial-strobe lookups, rescue), so its row is a
   reference point rather than the same work.
 - minimap2 and strobealign build times include reading the FASTA; sporos's do not (about 0.03 s here).
@@ -176,103 +175,103 @@ with its defaults for 150 bp reads and its own frequency cutoff.
 
 | tool | T | -maxmatch | -mum | -mumreference | other | max RSS MB |
 |---|---:|---:|---:|---:|---|---:|
-| sporos | 1 | 0.09 (0.07u) | 0.09 (0.07u) | 0.09 (0.07u) |  | 59 |
-| sporos | 10 | 0.05 (0.09u) | 0.05 (0.10u) | 0.05 (0.09u) |  | 85 |
-| mummer | 1 | 1.96 (1.91u) = 21.8x sporos | 1.69 (1.65u) = 18.8x sporos | 1.68 (1.65u) = 18.7x sporos |  | 72 |
-| copmem2 | 1 | 1.68 (0.74u) = 18.7x sporos |  |  |  | 2094 |
-| copmem2 -mf | 1 | 0.89 (0.43u) = 9.9x sporos |  |  |  | 1070 |
-| copmem2 | 10 | 1.68 (0.72u) = 33.6x sporos |  |  |  | 2094 |
+| mummer | 1 | 1.97 (1.92u) = 24.6x sporos | 1.71 (1.68u) = 21.4x sporos | 1.69 (1.65u) = 21.1x sporos |  | 72 |
+| copmem2 | 1 | 1.65 (0.73u) = 20.6x sporos |  |  |  | 2095 |
+| copmem2 -mf | 1 | 0.89 (0.42u) = 11.1x sporos |  |  |  | 1071 |
+| copmem2 | 10 | 1.65 (0.73u) = 33.0x sporos |  |  |  | 2094 |
 | copmem2 -mf | 10 | 0.89 (0.43u) = 17.8x sporos |  |  |  | 1071 |
 | mumemto | 1 |  |  |  | mum (both strands): 13.17 (12.92u) | 348 |
-| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 1.29 (1.26u) | 15 |
+| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 1.29 (1.27u) | 15 |
 | ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 2.12 (2.11u) | 22 |
-| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 2.12 (2.11u) | 22 |
+| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 2.11 (2.10u) | 22 |
+| sporos | 1 | 0.08 (0.06u) | 0.08 (0.06u) | 0.08 (0.06u) |  | 60 |
+| sporos | 10 | 0.05 (0.09u) | 0.05 (0.10u) | 0.05 (0.09u) |  | 87 |
 
 **ecoli, L=100** (best wall s; user s; max RSS MB)
 
 | tool | T | -maxmatch | -mum | -mumreference | other | max RSS MB |
 |---|---:|---:|---:|---:|---|---:|
-| sporos | 1 | 0.05 (0.04u) | 0.05 (0.04u) | 0.05 (0.03u) |  | 41 |
-| sporos | 10 | 0.03 (0.04u) | 0.03 (0.05u) | 0.03 (0.05u) |  | 53 |
-| mummer | 1 | 1.93 (1.89u) = 38.6x sporos | 1.67 (1.63u) = 33.4x sporos | 1.68 (1.64u) = 33.6x sporos |  | 72 |
-| copmem2 | 1 | 1.61 (0.70u) = 32.2x sporos |  |  |  | 2092 |
-| copmem2 -mf | 1 | 0.82 (0.37u) = 16.4x sporos |  |  |  | 1068 |
-| copmem2 | 10 | 1.60 (0.69u) = 53.3x sporos |  |  |  | 2092 |
-| copmem2 -mf | 10 | 0.82 (0.35u) = 27.3x sporos |  |  |  | 1068 |
-| mumemto | 1 |  |  |  | mum (both strands): 12.98 (12.72u) | 348 |
-| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 1.27 (1.24u) | 15 |
+| mummer | 1 | 1.90 (1.87u) = 38.0x sporos | 1.70 (1.66u) = 34.0x sporos | 1.68 (1.64u) = 33.6x sporos |  | 72 |
+| copmem2 | 1 | 1.58 (0.68u) = 31.6x sporos |  |  |  | 2092 |
+| copmem2 -mf | 1 | 0.81 (0.35u) = 16.2x sporos |  |  |  | 1068 |
+| copmem2 | 10 | 1.57 (0.68u) = 52.3x sporos |  |  |  | 2092 |
+| copmem2 -mf | 10 | 0.81 (0.35u) = 27.0x sporos |  |  |  | 1068 |
+| mumemto | 1 |  |  |  | mum (both strands): 12.94 (12.72u) | 348 |
+| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 1.28 (1.25u) | 15 |
 | ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 1.65 (1.64u) | 21 |
 | ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 1.65 (1.64u) | 21 |
+| sporos | 1 | 0.05 (0.03u) | 0.05 (0.04u) | 0.05 (0.03u) |  | 43 |
+| sporos | 10 | 0.03 (0.04u) | 0.03 (0.05u) | 0.03 (0.05u) |  | 55 |
 
-Index builds: bwa index -t1 1.73 s (49 MB); ropebwt3 build -t1 0.77 s (51 MB); ropebwt3 build -t10 0.55 s (51 MB)
+Index builds: bwa index -t1 1.75 s (49 MB); ropebwt3 build -t1 0.77 s (51 MB); ropebwt3 build -t10 0.54 s (51 MB)
 
 **chr21, L=50** (best wall s; user s; max RSS MB)
 
 | tool | T | -maxmatch | -mum | -mumreference | other | max RSS MB |
 |---|---:|---:|---:|---:|---|---:|
-| sporos | 1 | 0.72 (0.62u) | 0.74 (0.65u) | 0.71 (0.61u) |  | 232 |
-| sporos | 10 | 0.23 (0.94u) | 0.24 (1.02u) | 0.23 (0.92u) |  | 301 |
-| mummer | 1 | 17.45 (17.04u) = 24.2x sporos | 14.64 (14.24u) = 19.8x sporos | 14.56 (14.17u) = 20.5x sporos |  | 610 |
-| copmem2 | 1 | 2.76 (1.71u) = 3.8x sporos |  |  |  | 2203 |
-| copmem2 -mf | 1 | 1.97 (1.42u) = 2.7x sporos |  |  |  | 1169 |
-| copmem2 | 10 | 2.75 (1.72u) = 12.0x sporos |  |  |  | 2203 |
-| copmem2 -mf | 10 | 1.96 (1.42u) = 8.5x sporos |  |  |  | 1169 |
-| mumemto | 1 |  |  |  | mum (both strands): 168.32 (165.61u) | 3130 |
-| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 11.49 (11.36u) | 101 |
-| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 24.99 (24.90u) | 130 |
-| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 25.00 (24.92u) | 130 |
+| mummer | 1 | 17.47 (17.07u) = 27.7x sporos | 14.61 (14.21u) = 23.2x sporos | 14.55 (14.14u) = 23.5x sporos |  | 610 |
+| copmem2 | 1 | 2.74 (1.74u) = 4.3x sporos |  |  |  | 2203 |
+| copmem2 -mf | 1 | 1.95 (1.41u) = 3.1x sporos |  |  |  | 1169 |
+| copmem2 | 10 | 2.74 (1.71u) = 12.5x sporos |  |  |  | 2203 |
+| copmem2 -mf | 10 | 1.95 (1.41u) = 8.9x sporos |  |  |  | 1169 |
+| mumemto | 1 |  |  |  | mum (both strands): 168.40 (165.78u) | 3130 |
+| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 11.53 (11.42u) | 101 |
+| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 25.01 (24.92u) | 130 |
+| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 24.99 (24.90u) | 130 |
+| sporos | 1 | 0.63 (0.54u) | 0.63 (0.55u) | 0.62 (0.52u) |  | 234 |
+| sporos | 10 | 0.22 (0.85u) | 0.23 (0.93u) | 0.22 (0.90u) |  | 303 |
 
 **chr21, L=100** (best wall s; user s; max RSS MB)
 
 | tool | T | -maxmatch | -mum | -mumreference | other | max RSS MB |
 |---|---:|---:|---:|---:|---|---:|
-| sporos | 1 | 0.38 (0.30u) | 0.38 (0.31u) | 0.38 (0.30u) |  | 148 |
-| sporos | 10 | 0.16 (0.45u) | 0.16 (0.49u) | 0.16 (0.46u) |  | 168 |
-| mummer | 1 | 16.45 (16.03u) = 43.3x sporos | 14.55 (14.14u) = 38.3x sporos | 14.53 (14.12u) = 38.2x sporos |  | 610 |
-| copmem2 | 1 | 2.08 (1.08u) = 5.5x sporos |  |  |  | 2158 |
-| copmem2 -mf | 1 | 1.27 (0.75u) = 3.3x sporos |  |  |  | 1132 |
-| copmem2 | 10 | 2.08 (1.09u) = 13.0x sporos |  |  |  | 2158 |
-| copmem2 -mf | 10 | 1.27 (0.76u) = 7.9x sporos |  |  |  | 1132 |
-| mumemto | 1 |  |  |  | mum (both strands): 165.57 (163.26u) | 3130 |
-| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 11.01 (10.91u) | 101 |
-| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 17.83 (17.76u) | 118 |
-| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 17.83 (17.75u) | 118 |
+| mummer | 1 | 16.50 (16.12u) = 50.0x sporos | 14.53 (14.15u) = 42.7x sporos | 14.54 (14.14u) = 44.1x sporos |  | 610 |
+| copmem2 | 1 | 2.05 (1.10u) = 6.2x sporos |  |  |  | 2158 |
+| copmem2 -mf | 1 | 1.25 (0.76u) = 3.8x sporos |  |  |  | 1132 |
+| copmem2 | 10 | 2.06 (1.08u) = 13.7x sporos |  |  |  | 2158 |
+| copmem2 -mf | 10 | 1.26 (0.76u) = 8.4x sporos |  |  |  | 1132 |
+| mumemto | 1 |  |  |  | mum (both strands): 165.48 (163.15u) | 3130 |
+| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 10.99 (10.90u) | 101 |
+| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 17.85 (17.77u) | 118 |
+| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 17.84 (17.78u) | 118 |
+| sporos | 1 | 0.33 (0.26u) | 0.34 (0.27u) | 0.33 (0.26u) |  | 149 |
+| sporos | 10 | 0.15 (0.48u) | 0.16 (0.51u) | 0.15 (0.44u) |  | 170 |
 
-Index builds: bwa index -t1 33.50 s (74 MB); ropebwt3 build -t1 8.32 s (493 MB); ropebwt3 build -t10 6.58 s (493 MB)
+Index builds: bwa index -t1 33.32 s (74 MB); ropebwt3 build -t1 8.33 s (493 MB); ropebwt3 build -t10 6.60 s (493 MB)
 
 **chr1, L=50** (best wall s; user s; max RSS MB)
 
 | tool | T | -maxmatch | -mum | -mumreference | other | max RSS MB |
 |---|---:|---:|---:|---:|---|---:|
-| sporos | 1 | 20.05 (17.76u) | 21.55 (19.16u) | 18.70 (16.58u) |  | 3082 |
-| sporos | 10 | 3.81 (19.80u) | 4.14 (24.26u) | 3.38 (18.83u) |  | 3586 |
-| mummer | 1 | 159.59 (154.05u) = 8.0x sporos | 87.10 (85.15u) = 4.0x sporos | 87.27 (85.36u) = 4.7x sporos |  | 6246 |
-| copmem2 | 1 | 47.10 (45.03u) = 2.3x sporos |  |  |  | 2794 |
-| copmem2 -mf | 1 | 46.49 (44.96u) = 2.3x sporos |  |  |  | 1758 |
-| copmem2 | 10 | 46.93 (44.97u) = 12.3x sporos |  |  |  | 2794 |
-| copmem2 -mf | 10 | 46.39 (44.84u) = 12.2x sporos |  |  |  | 1758 |
+| mummer | 1 | 158.85 (153.42u) = 8.8x sporos | 87.54 (85.61u) = 4.5x sporos | 87.62 (85.68u) = 5.2x sporos |  | 6246 |
+| copmem2 | 1 | 47.04 (45.03u) = 2.6x sporos |  |  |  | 2794 |
+| copmem2 -mf | 1 | 46.26 (44.77u) = 2.6x sporos |  |  |  | 1758 |
+| copmem2 | 10 | 46.79 (44.85u) = 12.5x sporos |  |  |  | 2794 |
+| copmem2 -mf | 10 | 46.43 (44.92u) = 12.4x sporos |  |  |  | 1758 |
 | mumemto | 1 |  |  |  | mum (both strands): DNF (timeout 300 s) |  |
-| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 52.02 (51.58u) | 596 |
-| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 182.68 (182.21u) | 771 |
-| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 182.89 (182.41u) | 771 |
+| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 52.06 (51.62u) | 596 |
+| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 183.53 (183.07u) | 771 |
+| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 183.75 (183.30u) | 771 |
+| sporos | 1 | 18.12 (16.18u) | 19.25 (17.30u) | 16.92 (15.15u) |  | 3083 |
+| sporos | 10 | 3.75 (20.87u) | 4.18 (24.59u) | 3.31 (18.64u) |  | 3589 |
 
 **chr1, L=100** (best wall s; user s; max RSS MB)
 
 | tool | T | -maxmatch | -mum | -mumreference | other | max RSS MB |
 |---|---:|---:|---:|---:|---|---:|
-| sporos | 1 | 5.50 (4.93u) | 5.61 (5.11u) | 5.34 (4.82u) |  | 1171 |
-| sporos | 10 | 1.13 (6.12u) | 1.21 (6.68u) | 1.08 (6.05u) |  | 1196 |
-| mummer | 1 | 126.13 (123.85u) = 22.9x sporos | 87.03 (85.15u) = 15.5x sporos | 87.64 (85.76u) = 16.4x sporos |  | 3123 |
-| copmem2 | 1 | 10.94 (9.38u) = 2.0x sporos |  |  |  | 2723 |
-| copmem2 -mf | 1 | 10.82 (9.79u) = 2.0x sporos |  |  |  | 1674 |
-| copmem2 | 10 | 10.89 (9.41u) = 9.6x sporos |  |  |  | 2723 |
-| copmem2 -mf | 10 | 10.83 (9.80u) = 9.6x sporos |  |  |  | 1674 |
+| mummer | 1 | 125.77 (123.42u) = 25.9x sporos | 87.00 (85.13u) = 17.7x sporos | 87.41 (85.56u) = 18.2x sporos |  | 3123 |
+| copmem2 | 1 | 10.96 (9.46u) = 2.3x sporos |  |  |  | 2723 |
+| copmem2 -mf | 1 | 10.83 (9.84u) = 2.2x sporos |  |  |  | 1674 |
+| copmem2 | 10 | 10.92 (9.45u) = 9.4x sporos |  |  |  | 2722 |
+| copmem2 -mf | 10 | 10.82 (9.80u) = 9.3x sporos |  |  |  | 1674 |
 | mumemto | 1 |  |  |  | mum (both strands): DNF (timeout 300 s) |  |
-| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 51.50 (51.06u) | 596 |
-| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 179.26 (178.79u) | 749 |
-| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 179.01 (178.56u) | 749 |
+| bwa fastmap | 1 |  |  |  | SMEM (fwd+rc): 51.47 (51.05u) | 596 |
+| ropebwt3 mem | 1 |  |  |  | SMEM (fwd+rc, no pos): 178.54 (178.05u) | 749 |
+| ropebwt3 mem | 10 |  |  |  | SMEM (fwd+rc, no pos): 178.49 (178.03u) | 749 |
+| sporos | 1 | 4.85 (4.36u) | 4.91 (4.46u) | 4.80 (4.34u) |  | 1172 |
+| sporos | 10 | 1.16 (6.18u) | 1.22 (6.77u) | 1.10 (6.13u) |  | 1196 |
 
-Index builds: bwa index -t1 215.81 s (359 MB); ropebwt3 build -t1 50.65 s (2614 MB); ropebwt3 build -t10 41.14 s (2614 MB)
+Index builds: bwa index -t1 216.29 s (359 MB); ropebwt3 build -t1 50.50 s (2614 MB); ropebwt3 build -t10 41.00 s (2614 MB)
 
 ### Correctness checks
 
@@ -349,55 +348,68 @@ Index builds: bwa index -t1 215.81 s (359 MB); ropebwt3 build -t1 50.65 s (2614 
 
 **random100M, 1 thread** (ns/bp, lower is better)
 
-| mode | k | w | sporos (lanes=8) | sporos (lanes=16) | simd-minimizers | minimap2 mm_sketch |
+| mode | k | w | simd-minimizers | minimap2 mm_sketch | sporos (lanes=8) | sporos (lanes=16) |
 |---|---:|---:|---:|---:|---:|---:|
-| fwd | 21 | 11 | 1.3480 | 0.9505 | 1.7910 |  |
-| can | 21 | 11 | 1.4355 | 1.0248 | 2.2000 | 18.2650 |
-| closed-fwd | 21 | 11 | 1.5353 | 1.1569 | 1.9990 |  |
-| closed-can | 21 | 11 | 1.5047 | 1.1582 | 2.5770 |  |
-| fwd | 31 | 19 | 1.2507 | 0.8448 | 1.6510 |  |
-| can | 31 | 19 | 1.3285 | 0.9225 | 1.9670 |  |
-| closed-fwd | 31 | 19 | 1.4186 | 1.0040 | 1.8740 |  |
-| closed-can | 31 | 19 | 1.3914 | 1.0130 | 2.3370 |  |
-| open-fwd | 16 | 5 | 1.3829 | 1.0656 | 2.0360 |  |
-| open-can | 15 | 5 |  |  | 2.5320 |  |
-| can | 28 | 19 |  |  |  | 15.9120 |
+| fwd | 21 | 11 | 1.8630 |  | 1.1308 | 0.9096 |
+| can | 21 | 11 | 2.1550 | 18.3030 | 1.2332 | 0.9644 |
+| closed-fwd | 21 | 11 | 2.0590 |  | 1.2120 | 0.9449 |
+| closed-can | 21 | 11 | 2.5840 |  | 1.2958 | 0.9839 |
+| fwd | 31 | 19 | 1.7940 |  | 1.0355 | 0.8017 |
+| can | 31 | 19 | 1.9120 |  | 1.1381 | 0.8686 |
+| closed-fwd | 31 | 19 | 1.9610 |  | 1.1207 | 0.8073 |
+| closed-can | 31 | 19 | 2.3450 |  | 1.1926 | 0.8581 |
+| open-fwd | 16 | 5 | 1.9960 |  | 1.1967 | 0.9904 |
+| open-can | 15 | 5 | 2.5430 |  |  |  |
+| can | 28 | 19 |  | 15.9330 |  |  |
+| fwd | 15 | 10 |  |  | 1.1481 | 0.9250 |
+| fwd-ascii | 15 | 10 |  |  | 1.1966 | 0.8745 |
+| can | 15 | 10 |  |  | 1.2332 | 0.9767 |
+| can-ascii | 15 | 10 |  |  | 1.2934 | 1.0789 |
+| closed-fwd | 15 | 10 |  |  | 1.2235 | 0.9647 |
+| closed-can | 15 | 10 |  |  | 1.3209 | 1.0062 |
+| fwd-ascii | 21 | 11 |  |  | 1.1890 | 0.9265 |
+| can-ascii | 21 | 11 |  |  | 1.2860 | 0.9898 |
+| fwd-ascii | 31 | 19 |  |  | 1.0910 | 0.7646 |
+| can-ascii | 31 | 19 |  |  | 1.1923 | 0.8904 |
+| open-can | 16 | 5 |  |  | 1.2842 | 0.9696 |
+| open-set-fwd | 16 | 5 |  |  | 1.6606 | 1.4035 |
+| open-set-can | 16 | 5 |  |  | 1.7378 | 1.4190 |
 
 **chm13_chr1, 1 thread** (ns/bp, lower is better)
 
-| mode | k | w | sporos (lanes=8) | sporos (lanes=16) | simd-minimizers | minimap2 mm_sketch |
+| mode | k | w | simd-minimizers | minimap2 mm_sketch | sporos (lanes=8) | sporos (lanes=16) |
 |---|---:|---:|---:|---:|---:|---:|
-| fwd | 21 | 11 | 1.3286 | 1.0513 | 1.7900 |  |
-| can | 21 | 11 | 1.4303 | 1.0463 | 2.1260 | 17.0560 |
-| closed-fwd | 21 | 11 | 1.3928 | 1.1521 | 1.9870 |  |
-| closed-can | 21 | 11 | 1.5185 | 1.1644 | 2.5490 |  |
-| fwd | 31 | 19 | 1.2240 | 0.9353 | 1.6250 |  |
-| can | 31 | 19 | 1.3218 | 0.9328 | 1.9380 |  |
-| closed-fwd | 31 | 19 | 1.2671 | 0.9984 | 1.8380 |  |
-| closed-can | 31 | 19 | 1.4134 | 1.0243 | 2.3520 |  |
-| open-fwd | 16 | 5 |  |  | 1.9750 |  |
-| open-can | 15 | 5 |  |  | 2.5340 |  |
-| can | 28 | 19 |  |  |  | 15.2630 |
+| fwd | 21 | 11 | 1.8340 |  | 1.1375 | 0.8275 |
+| can | 21 | 11 | 2.1370 | 17.1110 | 1.4375 | 0.9625 |
+| closed-fwd | 21 | 11 | 2.0300 |  | 1.1993 | 0.9447 |
+| closed-can | 21 | 11 | 2.5460 |  | 1.3095 | 0.9995 |
+| fwd | 31 | 19 | 1.6270 |  | 1.0425 | 0.7343 |
+| can | 31 | 19 | 1.9100 |  | 1.3443 | 0.8688 |
+| closed-fwd | 31 | 19 | 1.7950 |  | 1.0811 | 0.8100 |
+| closed-can | 31 | 19 | 2.3230 |  | 1.2129 | 0.8793 |
+| open-fwd | 16 | 5 | 1.9820 |  |  |  |
+| open-can | 15 | 5 | 2.5140 |  |  |  |
+| can | 28 | 19 |  | 15.2860 |  |  |
 
 **chm13_chr1, 10 threads** (ns/bp, lower is better)
 
-| mode | k | w | sporos (lanes=16) | simd-minimizers | minimap2 mm_sketch |
+| mode | k | w | simd-minimizers | minimap2 mm_sketch | sporos (lanes=16) |
 |---|---:|---:|---:|---:|---:|
-| fwd | 21 | 11 | 0.1816 | 0.1880 |  |
-| can | 21 | 11 | 0.1730 | 0.2130 | 1.9850 |
-| closed-fwd | 21 | 11 | 0.1745 | 0.2060 |  |
-| closed-can | 21 | 11 | 0.1773 | 0.2550 |  |
-| fwd | 31 | 19 | 0.1254 | 0.1590 |  |
-| can | 31 | 19 | 0.1383 | 0.1920 |  |
-| closed-fwd | 31 | 19 | 0.1350 | 0.1780 |  |
-| closed-can | 31 | 19 | 0.1547 | 0.2270 |  |
-| open-fwd | 16 | 5 |  | 0.2000 |  |
-| open-can | 15 | 5 |  | 0.2480 |  |
-| can | 28 | 19 |  |  | 1.9350 |
+| fwd | 21 | 11 | 0.2080 |  | 0.1589 |
+| can | 21 | 11 | 0.2070 | 1.9760 | 0.1615 |
+| closed-fwd | 21 | 11 | 0.1940 |  | 0.1689 |
+| closed-can | 21 | 11 | 0.2480 |  | 0.1670 |
+| fwd | 31 | 19 | 0.1560 |  | 0.1123 |
+| can | 31 | 19 | 0.1890 |  | 0.1358 |
+| closed-fwd | 31 | 19 | 0.1720 |  | 0.1246 |
+| closed-can | 31 | 19 | 0.2240 |  | 0.1407 |
+| open-fwd | 16 | 5 | 0.1920 |  |  |
+| open-can | 15 | 5 | 0.2450 |  |  |
+| can | 28 | 19 |  | 1.9150 |  |
 
 **sporos minimizers CLI, CHM13 chr1** (`-k 21 -w 11`, output to /dev/null)
 
 | threads | wall s | user s | max RSS MB |
 |---:|---:|---:|---:|
-| 1 | 0.90 | 0.64 | 569 |
-| 10 | 0.27 | 1.00 | 488 |
+| 1 | 0.75 | 0.52 | 570 |
+| 10 | 0.26 | 0.93 | 489 |
