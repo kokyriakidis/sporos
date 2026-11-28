@@ -36,7 +36,7 @@ def reverse_complement(seq: List[UInt8]) -> List[UInt8]:
     var out = List[UInt8](capacity=len(seq))
     for i in reversed(range(len(seq))):
         var code = Int(encode_base(seq[i]))
-        out.append(UInt8(ord("TGCAN"[byte=code])))
+        out.append("TGCAN".as_bytes()[code])
     return out^
 
 
@@ -48,7 +48,7 @@ def slice_of(seq: List[UInt8], start: Int, end: Int) -> List[UInt8]:
 
 
 def write_seq(mut out: String, name: String, seq: List[UInt8]):
-    out.write("seq ", name, " ", StringSlice(unsafe_from_utf8=Span(seq)), "\n")
+    out.write("seq ", name, " ", StringSpan(unsafe_from_utf8=Span(seq)), "\n")
 
 
 def write_positions(mut out: String, positions: List[UInt32]):

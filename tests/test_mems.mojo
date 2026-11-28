@@ -85,7 +85,7 @@ def test_mems_match_reference() raises:
                     _check_mems(reference, query, MemParams(min_len, k, 2, 3), 1)
 
 
-def _tandem(units: Int, unit: StringSlice, rng_seed: Int) -> List[UInt8]:
+def _tandem(units: Int, unit: StringSpan, rng_seed: Int) -> List[UInt8]:
     """`units` copies of `unit` between random flanks, one copy in five
     with a substitution: a VNTR, whose strings occur a few times each."""
     var out = random_dna(80, rng_seed)

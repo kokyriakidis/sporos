@@ -168,7 +168,7 @@ def string_of(text: CBytes) -> String:
     var length = 0
     while text[unsafe_offset=length] != 0:
         length += 1
-    return String(StringSlice(unsafe_from_utf8=bytes_of(text, length)))
+    return String(StringSpan(unsafe_from_utf8=bytes_of(text, length)))
 
 
 def handle[T: Movable](var value: T) -> OptionalPointer[T, MutAnyOrigin]:

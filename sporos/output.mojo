@@ -20,7 +20,7 @@ struct OutputBuffer(Movable):
         self.buf = List[UInt8](capacity=_FLUSH_AT + 4096 if fd >= 0 else 0)
         self.fd = fd
 
-    def write(mut self, text: StringSlice):
+    def write(mut self, text: StringSpan):
         self.write_bytes(text.as_bytes())
 
     def write_bytes(mut self, bytes: Span[UInt8, _]):

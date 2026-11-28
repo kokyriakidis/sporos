@@ -24,16 +24,14 @@ habits:
   two in step when adding or renaming anything public.
 - Build and test: `pixi run test` (every kernel against the brute-force oracles in `tests/reference.mojo`);
   format: `pixi run format` (120 columns).
-- Toolchain: one Mojo nightly, pinned exactly in `pixi.toml` (1.2.0.dev2026102005). Move it on purpose: change the
+- Toolchain: one Mojo nightly, pinned exactly in `pixi.toml` (1.3.0.dev2026112705). Move it on purpose: change the
   pin, `pixi lock`, build and test on xaros, then re-run the benchmarks sporos-only.
 - Pointers handed out by owning types must carry the owner's origin (see `CodeBuffer.unsafe_ptr`); an
   untracked pointer lets the owner be destroyed early. Buffers that tasks reach through untracked pointers
-  are explicit `alloc`/`dealloc` pairs: `_ = list^` after the tasks does not keep a `List` alive. Prefer tasks
-  generic over the origins of the data they read (`cli/mem_command.mojo`'s `_FormatTask`): tracked pointers keep
-  the owners alive while the task runs.
-- `unsafe_strided_load` on `UInt8` returns wrong lanes on the current nightly; gather explicitly.
-- In a `TestSuite` file, `String(StringSlice(unsafe_from_utf8=span))` fails to compile (recursive
-  `CStringSpan.__init__`); compare bytes instead. `std.subprocess` trips the same bug.
+  are explicit `alloc`/`dealloc` pairs, or kept alive by a real read after the last pointer use (`_ = len(x)`).
+  A value is destroyed after its last visible use, mid-statement: `f(Pointer(to=c).unsafe_origin_cast[...]())`
+  with `c` unused afterwards frees `c` before `f` runs. Prefer tasks generic over the origins of the data they
+  read (`cli/mem_command.mojo`'s `_FormatTask`): tracked pointers keep the owners alive while the task runs.
 - Benchmark with min-of-N timings; other jobs share the machine.
 - Finished work merges straight into `main` and is pushed; no pull requests.
 - The paper's text lives in `tools/paper/` (`main_text.py`, `supplement.py`, `refs.py`); its numbers come from

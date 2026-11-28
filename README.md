@@ -9,7 +9,7 @@ minimizers · syncmers · seed indexes · MEMs · MUMs · frequency-capped MEMs 
 
 [![CI](https://github.com/kokyriakidis/sporos/actions/workflows/ci.yml/badge.svg)](https://github.com/kokyriakidis/sporos/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2a78d6)](LICENSE)
-[![Mojo 1.2.0.dev2026102005](https://img.shields.io/badge/Mojo-1.2.0.dev2026102005-eb6834)](https://mojolang.org)
+[![Mojo 1.3.0.dev2026112705](https://img.shields.io/badge/Mojo-1.3.0.dev2026112705-eb6834)](https://mojolang.org)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20macOS%20arm64-52514e)](#install)
 [![MUMmer-exact](https://img.shields.io/badge/MEMs%20%26%20MUMs-identical%20to%20MUMmer-1baf7a)](benchmarks/competitors/README.md)
 

@@ -88,7 +88,7 @@ def parse_fastq(bytes: Span[UInt8, _]) raises -> FastaRecords:
             and src[unsafe_offset=j] != _RETURN
         ):
             j += 1
-        records.names.append(String(StringSlice(unsafe_from_utf8=bytes[i + 1 : j])))
+        records.names.append(String(StringSpan(unsafe_from_utf8=bytes[i + 1 : j])))
         # A header at the end of the input has an empty sequence.
         var seq_start = min(_line_end(src, j, n) + 1, n)
         var seq_end = min(_line_end(src, seq_start, n), n)
@@ -144,7 +144,7 @@ def parse_fasta(bytes: Span[UInt8, _]) raises -> FastaRecords:
                 and src[unsafe_offset=j] != _RETURN
             ):
                 j += 1
-            records.names.append(String(StringSlice(unsafe_from_utf8=bytes[name_start:j])))
+            records.names.append(String(StringSpan(unsafe_from_utf8=bytes[name_start:j])))
             records.starts.append(len(records.data))
             records.lengths.append(0)
             i = _line_end(src, j, n) + 1
@@ -209,7 +209,11 @@ def parse_fasta_in_place(var bytes: List[UInt8]) raises -> FastaRecords:
                 and src[unsafe_offset=j] != _RETURN
             ):
                 j += 1
-            records.names.append(String(StringSlice(unsafe_from_utf8=Span(unsafe_ptr=src.unsafe_offset(name_start), length=j - name_start))))
+            records.names.append(
+                String(
+                    StringSpan(unsafe_from_utf8=Span(unsafe_ptr=src.unsafe_offset(name_start), length=j - name_start))
+                )
+            )
             records.starts.append(at)
             records.lengths.append(0)
             i = _line_end(src, j, n) + 1
@@ -389,7 +393,15 @@ def _parse_fasta_parallel(var bytes: List[UInt8], threads: Int) raises -> FastaR
     for c in range(chunks):
         ref found = headers[c]
         for h in range(0, len(found), 3):
-            records.names.append(String(StringSlice(unsafe_from_utf8=Span(unsafe_ptr=src.unsafe_offset(found[h + 1]), length=found[h + 2] - found[h + 1]))))
+            records.names.append(
+                String(
+                    StringSpan(
+                        unsafe_from_utf8=Span(
+                            unsafe_ptr=src.unsafe_offset(found[h + 1]), length=found[h + 2] - found[h + 1]
+                        )
+                    )
+                )
+            )
             records.starts.append(counts[c] + found[h])
     for r in range(len(records.starts)):
         var end = records.starts[r + 1] if r + 1 < len(records.starts) else len(data)

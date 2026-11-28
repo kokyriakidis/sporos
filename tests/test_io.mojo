@@ -6,7 +6,7 @@ from sporos.output import OutputBuffer
 from sporos.stream import RAPIDGZIP_LIBRARY, ByteStream, load_rapidgzip
 
 
-def _is(records: FastaRecords, i: Int, expected: StringSlice) -> Bool:
+def _is(records: FastaRecords, i: Int, expected: StringSpan) -> Bool:
     """Whether record i's sequence is `expected` (compared byte by byte: building a
     String from the span here trips a compiler bug in TestSuite files)."""
     var seq = records.seq(i)
