@@ -7,7 +7,7 @@ Both libraries are loaded at run time, so neither is a build dependency.
 """
 
 from std.bit import count_trailing_zeros
-from std.ffi import OwnedDLHandle
+from std.ffi import DEFAULT_RTLD, OwnedDLHandle
 from std.math import ceildiv
 from std.os import getenv, stat
 
@@ -660,9 +660,13 @@ def _inflate_gzip(data: Span[UInt8, _], lib: OwnedDLHandle) raises -> List[UInt8
     return out^
 
 
+comptime _ZLIB_RTLD = DEFAULT_RTLD | (0 if CompilationTarget.is_macos() else 8)
+"""RTLD_DEEPBIND on Linux: zlib binds its own symbols, not the zlib copy Mojo's runtime (libLLVMSupport) exports."""
+
+
 def _gunzip(path: String) raises -> List[UInt8]:
     comptime library = "libz.dylib" if CompilationTarget.is_macos() else "libz.so.1"
-    var zlib = OwnedDLHandle(library)
+    var zlib = OwnedDLHandle(library, _ZLIB_RTLD)
     var c_path = List[UInt8](path.as_bytes())
     c_path.append(0)
     var mode: List[UInt8] = [UInt8(ord("r")), UInt8(ord("b")), 0]

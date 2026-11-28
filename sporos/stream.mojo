@@ -17,7 +17,7 @@ from std.os.path import dirname
 from std.sys import argv
 from std.sys.info import CompilationTarget
 
-from sporos.fasta import _inflate_bgzf_into, _is_bgzf, _load_libdeflate, read_file
+from sporos.fasta import _ZLIB_RTLD, _inflate_bgzf_into, _is_bgzf, _load_libdeflate, read_file
 
 comptime DEFAULT_CHUNK = 1 << 26
 """Bytes of inflated data a `next` call aims to deliver."""
@@ -190,7 +190,7 @@ struct ByteStream(Movable):
     def _open_zlib(mut self, offset: Int) raises:
         """Continues the file through zlib from byte `offset`."""
         comptime library = "libz.dylib" if CompilationTarget.is_macos() else "libz.so.1"
-        self.zlib = OwnedDLHandle(library)
+        self.zlib = OwnedDLHandle(library, _ZLIB_RTLD)
         # zlib gets its own descriptor, positioned at `offset`, so that it can carry on mid-file.
         var f = open(self.path, "r")
         _ = f.seek(offset)
