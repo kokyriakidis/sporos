@@ -55,7 +55,8 @@ def parallel_for[T: ParallelTask](mut task: T, count: Int, num_threads: Int):
         return
     var job = _Job[T](Pointer(to=task).unsafe_origin_cast[MutUntrackedOrigin](), count)
     var arg = Pointer(to=job).unsafe_origin_cast[MutUntrackedOrigin]().unsafe_bitcast[NoneType]()
-    # pthread_t is an 8-byte handle on every supported platform.
+    # pthread_t is an 8-byte handle on every supported platform. karan.common declares pthread_create/join with these
+    # exact signatures; Mojo rejects a program linking both if they differ, so change them only together.
     var handles = List[UInt64](length=threads, fill=0)
     var started = List[Bool](length=threads, fill=False)
     for t in range(threads):
