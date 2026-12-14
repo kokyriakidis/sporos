@@ -16,5 +16,6 @@ def advise_huge_pages(address: Int, bytes: Int):
         var start = (address + 4095) & ~4095
         var end = (address + bytes) & ~4095
         if end - start >= 1 << 21:
-            _ = external_call["madvise", Int32](start, end - start, MADV_HUGEPAGE)
-            _ = external_call["madvise", Int32](start, end - start, MADV_DONTNEED)
+            var at = ImmPointer[UInt8, ImmUntrackedOrigin](unsafe_from_address=start)
+            _ = external_call["madvise", Int32](at, end - start, MADV_HUGEPAGE)
+            _ = external_call["madvise", Int32](at, end - start, MADV_DONTNEED)
